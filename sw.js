@@ -1,6 +1,6 @@
 /* CheSiGuarda — service worker: l'interfaccia funziona offline, i dati TMDB no (restano sempre freschi). */
-const CACHE = 'chesiguarda-v2';
-const FILES = ['./', 'index.html', 'manifest.json', 'icone/icon-192.png', 'icone/icon-512.png', 'icone/apple-touch-icon.png'];
+const CACHE = 'chesiguarda-v3';
+const FILES = ['./', 'index.html', 'manifest.json', 'icone/icon-192.png', 'icone/icon-512.png', 'icone/icon-maskable-512.png', 'icone/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
