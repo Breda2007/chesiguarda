@@ -2733,10 +2733,12 @@ async function loadCatalog(){
 function pool({tab=S.tab}={}){
   const u=U(),f=S.f;
   const base=i=>!has(u.discarded,i)&&!(S.antiHorror&&i.genres.includes(27))
-    &&!(S.profile==='famiglia'&&!i.genres.some(g=>[16,10751,35,12,14].includes(g)));
+    &&!(S.profile==='famiglia'&&!i.genres.some(g=>[16,10751,35,12,14].includes(g)))
+    &&!(S.profile==='coppia'&&i.genres.some(g=>[16,10751].includes(g)));   /* serata in due: niente cartoni/titoli per bambini */
   if(tab==='watchlist'||tab==='watched')return known().filter(i=>base(i)&&has(u[tab],i));
   return S.items.filter(i=>{
     if(!base(i))return false;
+    if(i.providers&&i.providers.length&&!i.providers.some(p=>S.providers.includes(p)))return false;   /* servizio disattivato: sparisce subito */
     if(S.hideSeen&&has(u.watched,i))return false;
     if(f.type!=='all'&&i.media_type!==f.type)return false;
     if(f.genre&&!i.genres.includes(f.genre))return false;
@@ -3002,7 +3004,7 @@ function toggleProvider(k){
   const on=S.providers.includes(k);   /* si attivano/disattivano solo i servizi scelti al primo avvio */
   if(on&&S.providers.length===1){toast('Tieni almeno un servizio attivo');return}
   S.providers=on?S.providers.filter(p=>p!==k):[...S.providers,k];
-  save();render();
+  save();pickHero();render();
   clearTimeout(toggleProvider.t);toggleProvider.t=setTimeout(loadCatalog,350);  /* più tocchi di fila = una sola richiesta */
 }
 
