@@ -42,7 +42,9 @@
   .text-\[9px\]{font-size:11px}      /* sigle dei servizi */
   .text-\[10px\]{font-size:12px}
   .text-\[11px\]{font-size:12.5px}   /* anni, generi, etichette */
-  .chip{min-height:44px;display:inline-flex;align-items:center;font-size:13px}
+  .chip{min-height:44px;display:inline-flex;align-items:center;gap:.4rem;font-size:13px}
+  /* su schermi larghi la colonna di testo della locandina è più larga, così i 5 pulsanti stanno su una riga */
+  @media (min-width:1024px){#hero .sm\:max-w-\[65\%\]{max-width:80%}}
   .btn{min-height:44px}
   .btn-p{color:#1B0B06}              /* testo scuro sul corallo: contrasto 7:1 invece di 2,8:1 */
   header button.w-9{width:44px;height:44px}
