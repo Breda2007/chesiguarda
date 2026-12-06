@@ -1,0 +1,15 @@
+{
+  "name": "PoltronaTre — Cosa guardiamo stasera",
+  "short_name": "PoltronaTre",
+  "description": "Scegli un film o una serie dai servizi streaming che hai.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0E0D0C",
+  "theme_color": "#0E0D0C",
+  "icons": [
+    { "src": "icone/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icone/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
