@@ -1,6 +1,6 @@
 {
-  "name": "PoltronaTre — Cosa guardiamo stasera",
-  "short_name": "PoltronaTre",
+  "name": "CheSiGuarda — Cosa guardiamo stasera",
+  "short_name": "CheSiGuarda",
   "description": "Scegli un film o una serie dai servizi streaming che hai.",
   "lang": "it",
   "start_url": "./",

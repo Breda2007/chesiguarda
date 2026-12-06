@@ -6,11 +6,11 @@
 <link rel="icon" href="icone/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PoltronaTre">
+<meta name="apple-mobile-web-app-title" content="CheSiGuarda">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0E0D0C" />
-<title>PoltronaTre — Cosa guardiamo stasera</title>
+<title>CheSiGuarda — Cosa guardiamo stasera</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Tailwind precompilato: niente CDN, la pagina parte subito anche sul tablet */
@@ -37,6 +37,49 @@
   .toggle.on{background:var(--ac);border-color:var(--ac)}.toggle.on::after{left:21px;background:#fff}
   .card:hover .poster{transform:scale(1.05)}
   .poster{transition:transform .4s}
+
+  /* ---- Leggibilità e tocco (sovrascrive le misure troppo piccole del CSS precompilato) ---- */
+  .text-\[9px\]{font-size:11px}      /* sigle dei servizi */
+  .text-\[10px\]{font-size:12px}
+  .text-\[11px\]{font-size:12.5px}   /* anni, generi, etichette */
+  .chip{min-height:44px;display:inline-flex;align-items:center;font-size:13px}
+  .btn{min-height:44px}
+  .btn-p{color:#1B0B06}              /* testo scuro sul corallo: contrasto 7:1 invece di 2,8:1 */
+  header button.w-9{width:44px;height:44px}
+  #profiles button{min-height:44px;min-width:40px;font-size:13px}
+  nav button[data-act=tab]{min-height:44px;font-size:13px}
+  .bg-\[var\(--ac\)\].text-white{color:#1B0B06}   /* ogni testo su fondo corallo diventa scuro */
+  @media (max-width:400px){
+    #profiles button{padding-left:.55rem;padding-right:.55rem}
+    header>div{gap:.5rem;padding-left:.75rem;padding-right:.75rem}
+    header>div>div:last-child{gap:.25rem}
+  }
+  /* i pulsanti tondi piccoli restano com'erano ma l'area che risponde al dito è più grande */
+  button.w-8:not(.absolute):not(.fixed),button.w-9:not(.absolute):not(.fixed){position:relative}
+  button.w-8::after,button.w-9::after{content:'';position:absolute;inset:-6px}
+  :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+  /* ---- Primo avvio ---- */
+  #onboard{position:fixed;inset:0;z-index:55;background:var(--bg);display:none;flex-direction:column}
+  #onboard.open{display:flex}
+  .ob-top{display:flex;align-items:center;gap:.75rem;padding:1.25rem 1.25rem .25rem;max-width:32rem;width:100%;margin:0 auto}
+  .ob-dots{display:flex;gap:6px;flex:1}
+  .ob-dot{height:4px;flex:1;border-radius:4px;background:var(--s2)}
+  .ob-dot.on{background:var(--ac)}
+  .ob-body{flex:1;overflow-y:auto;padding:1.25rem 1.25rem 1rem;max-width:32rem;width:100%;margin:0 auto}
+  .ob-h{font-family:'Fraunces',serif;font-weight:800;font-size:1.8rem;line-height:1.1;letter-spacing:-.02em}
+  .ob-p{color:var(--mut);font-size:14px;line-height:1.5;margin-top:.5rem}
+  .ob-p b{color:var(--tx)}
+  .ob-note{color:var(--mut);font-size:12.5px;margin-top:1rem;padding:.6rem .8rem;border-radius:.9rem;background:var(--s1)}
+  .ob-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:1.25rem}
+  .ob-list{display:flex;flex-direction:column;gap:.5rem;margin-top:1.25rem}
+  .ob-opt{min-height:52px;padding:.6rem .9rem;border-radius:1rem;background:var(--s1);border:1px solid var(--line);text-align:left;font-weight:700;font-size:14px;display:flex;align-items:center;gap:.6rem;transition:.15s}
+  .ob-opt.on{border-color:var(--ac);background:rgba(255,107,74,.14)}
+  .ob-opt small{display:block;font-weight:600;font-size:12px;color:var(--mut)}
+  .ob-sw{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .ob-foot{display:flex;gap:.5rem;padding:.75rem 1.25rem calc(1rem + env(safe-area-inset-bottom));max-width:32rem;width:100%;margin:0 auto}
+  .ob-foot .btn{flex:1}
+  .btn[disabled]{opacity:.4;pointer-events:none}
 </style>
 </head>
 <body class="min-h-screen pb-28">
@@ -45,8 +88,8 @@
 <header class="sticky top-0 z-30 bg-[#0E0D0C]/80 backdrop-blur-xl border-b border-white/5">
   <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
     <div class="flex items-center gap-2">
-      <div class="w-8 h-8 rounded-xl bg-[var(--ac)] grid place-items-center display font-extrabold text-sm tracking-tighter">P3</div>
-      <span class="display font-extrabold text-lg hidden sm:block">PoltronaTre</span>
+      <div class="w-8 h-8 rounded-xl bg-[var(--ac)] grid place-items-center display font-extrabold text-sm tracking-tighter" aria-hidden="true">CS</div>
+      <span class="display font-extrabold text-lg hidden sm:block">CheSiGuarda</span>
     </div>
     <div id="profiles" class="flex p-1 rounded-full bg-[var(--s1)] border border-white/5"></div>
     <div class="flex gap-2">
@@ -118,6 +161,10 @@
       <div><p class="font-bold text-xs">Titoli scartati (<span id="discardedCount">0</span>)</p><p class="text-[11px] text-[var(--mut)]">Nascosti per questo profilo</p></div>
       <button data-act="restoreDiscarded" class="btn btn-g !py-1.5 !px-3 !text-xs">Ripristina</button>
     </div>
+    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--s2)]">
+      <div><p class="font-bold text-xs">Regione e servizi</p><p id="regSummary" class="text-[11px] text-[var(--mut)]"></p></div>
+      <button data-act="openOnboard" class="btn btn-g !py-1.5 !px-3 !text-xs">Modifica</button>
+    </div>
     <div class="h-px bg-white/5"></div>
     <div class="space-y-2">
       <div class="flex items-center justify-between"><p class="font-bold text-sm">Catalogo reale TMDB</p><span id="apiState" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full"></span></div>
@@ -127,7 +174,7 @@
     </div>
     <div id="shareBox" class="space-y-3">
       <div class="h-px bg-white/5"></div>
-      <p class="font-bold text-sm">Condividi PoltronaTre</p>
+      <p class="font-bold text-sm">Condividi CheSiGuarda</p>
       <p class="text-xs text-[var(--mut)] leading-relaxed">Manda questo indirizzo agli amici. Poi: <b>Aggiungi a Home</b> (Safari → Condividi, oppure Chrome → ⋮) per avere l'icona come un'app. Ognuno ha i propri dati sul proprio dispositivo.</p>
       <div class="flex gap-2"><input id="shareUrl" readonly class="flex-1 min-w-0 bg-[var(--bg)] border border-white/10 rounded-2xl px-3 py-2.5 text-xs" /><button data-act="copyUrl" class="btn btn-g !px-4">Copia</button></div>
       <div id="qr" class="mx-auto w-44 h-44 p-2 rounded-2xl bg-white"></div>
@@ -149,7 +196,7 @@
       <input id="q" type="search" autocomplete="off" placeholder="Cerca un film o una serie…" class="flex-1 min-w-0 bg-[var(--bg)] border border-white/10 rounded-full px-4 py-3 text-sm focus:outline-none focus:border-[var(--ac)]" />
       <button data-act="closeBtn" class="w-9 h-9 shrink-0 rounded-full bg-[var(--s2)] text-xs" aria-label="Chiudi">✕</button>
     </div>
-    <p class="px-5 pb-2 text-[11px] text-[var(--mut)]">Disponibilità in Italia su tutti i servizi. Tocca un titolo per i dettagli.</p>
+    <p class="px-5 pb-2 text-[11px] text-[var(--mut)]">Disponibilità in <span id="regName">Italia</span> su tutti i servizi. Tocca un titolo per i dettagli.</p>
     <div id="qres" class="flex-1 overflow-y-auto px-5 pb-6 space-y-3"></div>
   </div>
 </div>
@@ -162,6 +209,9 @@
 <footer class="max-w-6xl mx-auto px-4 pt-2 pb-28 text-center text-[10px] leading-relaxed text-[var(--mut)]">
   Questo prodotto usa le API di TMDB ma non è approvato né certificato da TMDB. Dati sulla disponibilità in streaming forniti da JustWatch.
 </footer>
+<!-- PRIMO AVVIO / REGIONE E SERVIZI -->
+<div id="onboard" role="dialog" aria-modal="true" aria-label="Configurazione"></div>
+
 <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-full bg-white text-[#0E0D0C] text-xs font-extrabold shadow-2xl"></div>
 
 <script>
@@ -2517,6 +2567,8 @@ const TABS={discover:['🧭','Scopri'],watchlist:['🔖','Salvati'],watched:['�
 const emptyUser=()=>({watchlist:[],watched:[],discarded:[]});
 const readJSON=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(_){return d}};
 
+/* servizi scelti dall'elenco TMDB (non tra i quattro fissi): si ricreano a ogni avvio */
+Object.entries(readJSON('pp_extra_prov',{})||{}).forEach(([k,p])=>{if(!PROVIDERS[k])PROVIDERS[k]={...p,url:null}});
 const savedProviders=(readJSON('pp_providers',[])||[]).filter(p=>PROVIDERS[p]);
 const S={
   key:localStorage.getItem('pp_api_key')||'',   /* chiave personale facoltativa, solo su questo dispositivo */
@@ -2526,6 +2578,8 @@ const S={
   hideSeen:localStorage.getItem('pp_hide_seen')!=='false',
   mood:localStorage.getItem('pp_mood')||'all',
   providers:savedProviders.length?savedProviders:['prime'],
+  region:localStorage.getItem('pp_region')||'IT',
+  owned:((readJSON('pp_owned',null)||Object.keys(PROVIDERS)).filter(p=>PROVIDERS[p])),   /* servizi di cui si dispone (i chip sotto "Servizi") */
   tab:'discover',
   f:{...DEF_F,...readJSON('pp_filters',{})},
   items:[],heroId:null,podium:[],detailId:null,
@@ -2551,6 +2605,8 @@ const save=()=>{
   localStorage.setItem('pp_mood',S.mood);
   localStorage.setItem('pp_filters',JSON.stringify(S.f));
   localStorage.setItem('pp_providers',JSON.stringify(S.providers));
+  localStorage.setItem('pp_owned',JSON.stringify(S.owned));
+  localStorage.setItem('pp_region',S.region);
   localStorage.setItem('pp_saved_items',JSON.stringify(S.saved));
   localStorage.setItem('pp_profiles_data',JSON.stringify(S.data));
 };
@@ -2558,13 +2614,13 @@ const save=()=>{
 Object.values(S.data).forEach(p=>{p.discarded=p.discarded||[]});
 const ytSearch=t=>`https://www.youtube.com/results?search_query=${enc(t+' trailer ita')}`;
 /* pagina TMDB "dove guardarlo": elenca i servizi reali per l'Italia */
-const tmdbWatch=i=>`https://www.themoviedb.org/${i.media_type}/${i.id}/watch?locale=IT`;
+const tmdbWatch=i=>`https://www.themoviedb.org/${i.media_type}/${i.id}/watch?locale=${S.region}`;
 const provList=i=>(i.providers||[]).filter(p=>PROVIDERS[p]);
 const gname=i=>i.genres.slice(0,2).map(g=>GENRES[g]).filter(Boolean).join(' · ');
 function watchBtns(i,{max=3,cls='',only=false}={}){
   const ps=provList(i);
   if(!ps.length)return `<a href="${tmdbWatch(i)}" target="_blank" rel="noopener" class="btn btn-p ${cls}">▶ Dove guardarlo</a>`;
-  return ps.slice(0,only?1:max).map((p,n)=>`<a href="${PROVIDERS[p].url(i.title)}" target="_blank" rel="noopener" class="btn ${n?'btn-g':'btn-p'} ${cls}">${n?'':'▶ '}${n?PROVIDERS[p].n:'Guarda su '+PROVIDERS[p].n}</a>`).join('');
+  return ps.slice(0,only?1:max).map((p,n)=>`<a href="${provUrl(p,i)}" target="_blank" rel="noopener" class="btn ${n?'btn-g':'btn-p'} ${cls}">${n?'':'▶ '}${n?PROVIDERS[p].n:'Guarda su '+PROVIDERS[p].n}</a>`).join('');
 }
 const provBadges=i=>provList(i).map(p=>`<span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold text-white" style="background:${PROVIDERS[p].c}" title="${esc(PROVIDERS[p].n)}">${PROVIDERS[p].ab}</span>`).join('');
 
@@ -2597,15 +2653,16 @@ async function loadCatalog(){
   else{
     try{
       const {type,genre,rating,runtime,year}=S.f;
-      const common=`&watch_region=IT&with_watch_monetization_types=flatrate&sort_by=popularity.desc&vote_count.gte=50&vote_average.gte=${rating}`
+      const common=`&watch_region=${S.region}&with_watch_monetization_types=flatrate&sort_by=popularity.desc&vote_count.gte=50&vote_average.gte=${rating}`
         +(genre?`&with_genres=${genre}`:'')+(S.antiHorror?'&without_genres=27':'');
       const jobs=[];
       /* una richiesta per servizio e per tipo (2 pagine), così sappiamo su quale servizio c'è ogni titolo */
-      for(const p of S.providers)for(const t of ['movie','tv']){
+      const pages=S.providers.length>3?[1]:[1,2];   /* con tanti servizi una sola pagina: meno richieste */
+      for(const p of S.providers.filter(p=>PROVIDERS[p]))for(const t of ['movie','tv']){
         if(type!=='all'&&type!==t)continue;
         const date=t==='movie'?`primary_release_date.gte=${year}-01-01`:`first_air_date.gte=${year}-01-01`;
         const rt=t==='movie'&&runtime!==999?`&with_runtime.lte=${runtime}`:'';
-        for(const pg of [1,2])jobs.push(tmdb(`/discover/${t}?${date}&with_watch_providers=${PROVIDERS[p].tmdb}${common}${rt}&page=${pg}`).then(r=>(r.results||[]).map(x=>[p,t,x])));
+        for(const pg of pages)jobs.push(tmdb(`/discover/${t}?${date}&with_watch_providers=${PROVIDERS[p].tmdb}${common}${rt}&page=${pg}`).then(r=>(r.results||[]).map(x=>[p,t,x])));
       }
       const res=await Promise.allSettled(jobs);
       const ok=res.filter(r=>r.status==='fulfilled');
@@ -2662,7 +2719,10 @@ function render(){
   const u=U();
   $('profiles').innerHTML=Object.entries(PROFILES).map(([k,l])=>`<button data-act="profile" data-v="${k}" class="px-3 py-1.5 rounded-full text-xs font-extrabold transition ${k===S.profile?'bg-white text-[#0E0D0C]':'text-[var(--mut)] hover:text-white'}">${l}</button>`).join('');
   $('moods').innerHTML=Object.entries(MOODS).map(([k,m])=>`<button data-act="mood" data-v="${k}" class="chip ${k===S.mood?'on':''}">${m.l}</button>`).join('');
-  $('provs').innerHTML=`<span class="text-[11px] font-extrabold uppercase tracking-[.16em] text-[var(--mut)] self-center pr-1">Servizi</span>`+Object.entries(PROVIDERS).map(([k,p])=>`<button data-act="prov" data-v="${k}" class="chip flex items-center gap-1.5 ${S.providers.includes(k)?'on':''}"><span class="w-2 h-2 rounded-full" style="background:${p.c}"></span>${p.n}</button>`).join('');
+  $('provs').innerHTML=`<span class="text-[11px] font-extrabold uppercase tracking-[.16em] text-[var(--mut)] self-center pr-1">Servizi</span>`+S.owned.filter(k=>PROVIDERS[k]).map(k=>[k,PROVIDERS[k]]).map(([k,p])=>`<button data-act="prov" data-v="${k}" class="chip flex items-center gap-1.5 ${S.providers.includes(k)?'on':''}"><span class="w-2 h-2 rounded-full" style="background:${p.c}"></span>${esc(p.n)}</button>`).join('')
+    +`<button data-act="openOnboard" class="chip" aria-label="Modifica regione e servizi">＋ Servizi</button>`;
+  $('regName').textContent=regionName(S.region);
+  $('regSummary').textContent=`${regionName(S.region)} · ${S.owned.length} serviz${S.owned.length===1?'io':'i'}`;
   $('nav').innerHTML=Object.entries(TABS).map(([k,[e,l]])=>{
     const n=k==='discover'?unseen().length:pool({tab:k}).length;
     return `<button data-act="tab" data-v="${k}" class="px-4 py-2.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 transition ${k===S.tab?'bg-[var(--ac)] text-white':'text-white/60 hover:text-white'}">${e} ${l}<span class="opacity-70 text-[10px]">${n}</span></button>`}).join('');
@@ -2808,8 +2868,7 @@ async function openDetail(id){
 
 /* ---------- CERCA UN TITOLO ---------- */
 S.found={};
-const PID=Object.entries(PROVIDERS).flatMap(([k,p])=>p.tmdb.split('|').map(id=>[Number(id),k]));
-const provKey=id=>(PID.find(x=>x[0]===id)||[])[1];
+const provKey=id=>Object.keys(PROVIDERS).find(k=>PROVIDERS[k].tmdb.split('|').includes(String(id)));
 const mkItem=(t,x)=>({key:t+'-'+x.id,id:x.id,media_type:t,title:x.title||x.name,
   year:parseInt((x.release_date||x.first_air_date||'0').slice(0,4))||0,
   rating:Number((x.vote_average||0).toFixed(1)),runtime:null,
@@ -2822,12 +2881,12 @@ function whereRow(i){
   const chips=[];
   w.flatrate.forEach(p=>{
     const k=provKey(p.provider_id);
-    chips.push(k?`<a href="${PROVIDERS[k].url(i.title)}" target="_blank" rel="noopener" data-act="x" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold text-white" style="background:${PROVIDERS[k].c}">▶ ${esc(PROVIDERS[k].n)}</a>`
+    chips.push(k?`<a href="${provUrl(k,i)}" target="_blank" rel="noopener" data-act="x" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold text-white" style="background:${PROVIDERS[k].c}">▶ ${esc(PROVIDERS[k].n)}</a>`
       :`<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10">${esc(p.provider_name)}</span>`);
   });
   const extra=[...(w.rent||[]),...(w.buy||[])].filter((p,n,a)=>a.findIndex(y=>y.provider_id===p.provider_id)===n&&!w.flatrate.some(y=>y.provider_id===p.provider_id));
   extra.slice(0,4).forEach(p=>chips.push(`<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/5 text-[var(--mut)]" title="Noleggio o acquisto">${esc(p.provider_name)} · €</span>`));
-  if(!chips.length)return '<span class="text-[11px] text-[var(--mut)]">Non disponibile in streaming in Italia</span>';
+  if(!chips.length)return '<span class="text-[11px] text-[var(--mut)]">Non disponibile in streaming ('+esc(regionName(S.region))+')</span>';
   return chips.join('');
 }
 function renderSearch(list,msg){
@@ -2858,7 +2917,7 @@ async function doSearch(q){
     await Promise.all(list.map(async i=>{
       try{
         const w=await tmdb(`/${i.media_type}/${i.id}/watch/providers`,true);
-        const it=(w.results||{}).IT||{};
+        const it=(w.results||{})[S.region]||{};
         i.where={flatrate:it.flatrate||[],rent:it.rent||[],buy:it.buy||[]};
         i.providers=i.where.flatrate.map(p=>provKey(p.provider_id)).filter((k,n,a)=>k&&a.indexOf(k)===n);
       }catch(_){i.where={flatrate:[],rent:[],buy:[]}}
@@ -2899,7 +2958,7 @@ function toggle(list,key){
 function discard(key){const u=U();if(!u.discarded.includes(key))u.discarded.push(key);save();toast('Non lo vedrai più');if(key===S.heroId)pickHero();S.podium=S.podium.filter(p=>p.key!==key);closeAll();render()}
 function setMood(m){S.mood=m;S.f={...DEF_F,...MOODS[m].f};save();loadCatalog()}
 function toggleProvider(k){
-  const on=S.providers.includes(k);
+  const on=S.providers.includes(k);   /* si attivano/disattivano solo i servizi scelti al primo avvio */
   if(on&&S.providers.length===1){toast('Tieni almeno un servizio attivo');return}
   S.providers=on?S.providers.filter(p=>p!==k):[...S.providers,k];
   save();render();
@@ -2913,6 +2972,13 @@ document.addEventListener('click',e=>{
   if(a==='close'){if(e.target===el)closeAll();return}
   switch(a){
     case'closeBtn':closeAll();break;
+    case'openOnboard':closeAll();openOnboard(true);break;
+    case'obRegion':ob.region=v;renderOnboard();break;
+    case'obProv':{if(ob.sel.includes(v))ob.sel=ob.sel.filter(x=>x!==v);else{if(ob.sel.length>=MAX_SERV){toast('Massimo '+MAX_SERV+' servizi');break}ob.sel.push(v)}renderOnboard();break}
+    case'obProfile':ob.profile=v;renderOnboard();break;
+    case'obBack':ob.step--;renderOnboard();break;
+    case'obCancel':closeOnboard();break;
+    case'obNext':obNext();break;
     case'shareTab':shareTab(v);break;
     case'copyUrl':copyUrl();break;
     case'openSearch':open('search');if(!$('qres').innerHTML)doSearch('');setTimeout(()=>$('q').focus(),150);break;
@@ -2939,7 +3005,7 @@ document.addEventListener('click',e=>{
     case'saveKey':{const k=$('apiKey').value.trim();if(!k){closeAll();break}
       S.key=k;S.apiKey=true;save();closeAll();loadCatalog();toast('Chiave salvata su questo dispositivo');break}
     case'clearKey':S.key='';S.apiKey=!!WORKER_URL;save();closeAll();loadCatalog();toast(WORKER_URL?'Chiave rimossa':'Modalità demo');break;
-    case'export':{const x=document.createElement('a');x.href=URL.createObjectURL(new Blob([JSON.stringify({v:2,data:S.data,saved:S.saved},null,2)],{type:'application/json'}));x.download='poltronatre_backup.json';x.click();break}
+    case'export':{const x=document.createElement('a');x.href=URL.createObjectURL(new Blob([JSON.stringify({v:2,data:S.data,saved:S.saved},null,2)],{type:'application/json'}));x.download='chesiguarda_backup.json';x.click();break}
     case'import':$('importFile').click();break;
   }
 });
@@ -2962,7 +3028,88 @@ $('importFile').addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 
-render();loadCatalog();
+/* ---------- PRIMO AVVIO: REGIONE, SERVIZI, PROFILO ---------- */
+const REGIONS=[['IT','Italia'],['CH','Svizzera'],['AT','Austria'],['DE','Germania'],['FR','Francia'],['ES','Spagna'],['PT','Portogallo'],['BE','Belgio'],['NL','Paesi Bassi'],['GB','Regno Unito'],['IE','Irlanda'],['US','Stati Uniti'],['CA','Canada'],['AU','Australia'],['BR','Brasile'],['MX','Messico']];
+const regionName=c=>(REGIONS.find(r=>r[0]===c)||[c,c])[1];
+const PROFILE_HINT={io:'Solo tu',coppia:'Stasera in due',famiglia:'Solo titoli adatti ai bambini'};
+const MAX_SERV=6;
+const hueOf=id=>(Number(id)*137)%360;
+const initials=n=>{const w=n.replace(/\+/g,' ').split(/\s+/).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:n.slice(0,2)).toUpperCase()};
+const provUrl=(k,i)=>PROVIDERS[k].url?PROVIDERS[k].url(i.title):tmdbWatch(i);   /* senza sito di ricerca noto → pagina TMDB "dove guardarlo" */
+function registerProvider(key,name){
+  if(PROVIDERS[key])return;
+  const id=key.slice(1);
+  PROVIDERS[key]={n:name,ab:initials(name),c:`hsl(${hueOf(id)} 55% 36%)`,tmdb:id,url:null};
+  const ex=readJSON('pp_extra_prov',{})||{};ex[key]={n:name,ab:PROVIDERS[key].ab,c:PROVIDERS[key].c,tmdb:id};
+  localStorage.setItem('pp_extra_prov',JSON.stringify(ex));
+}
+const ob={step:0,region:'IT',listRegion:null,sel:[],names:{},list:null,err:false,profile:'io',editing:false};
+const rowKey=r=>provKey(r.id)||('t'+r.id);
+function openOnboard(editing){
+  Object.assign(ob,{editing:!!editing,step:0,region:S.region,listRegion:null,sel:editing?S.providers.filter(p=>PROVIDERS[p]):[],names:{},list:null,err:false,profile:S.profile});
+  $('onboard').classList.add('open');renderOnboard();
+}
+const closeOnboard=()=>$('onboard').classList.remove('open');
+async function obLoadList(){
+  const region=ob.region;ob.list=null;ob.err=false;renderOnboard();
+  let rows=[];
+  try{
+    if(!S.apiKey)throw 0;
+    const [m,t]=await Promise.all([tmdb(`/watch/providers/movie?watch_region=${region}`,true),tmdb(`/watch/providers/tv?watch_region=${region}`,true)]);
+    const seen=new Map();
+    [...(m.results||[]),...(t.results||[])].forEach(p=>{if(!seen.has(p.provider_id))seen.set(p.provider_id,{id:p.provider_id,name:p.provider_name,pr:(p.display_priorities&&p.display_priorities[region])??p.display_priority??999})});
+    rows=[...seen.values()].sort((a,b)=>a.pr-b.pr).slice(0,40);
+    if(!rows.length)throw 0;
+  }catch(_){
+    ob.err=true;   /* senza elenco TMDB restano i servizi principali */
+    rows=Object.values(PROVIDERS).map(p=>({id:Number(p.tmdb.split('|')[0]),name:p.n}));
+  }
+  if(region!==ob.region)return;   /* nel frattempo è stata scelta un'altra regione */
+  rows.forEach(r=>{ob.names[rowKey(r)]=r.name});
+  ob.list=rows;ob.listRegion=region;
+  ob.sel=ob.sel.filter(k=>rows.some(r=>rowKey(r)===k));
+  renderOnboard();
+}
+function renderOnboard(){
+  const el=$('onboard'),s=ob.step;
+  const prev=el.querySelector('.ob-body'),keep=prev&&ob._shown===s?prev.scrollTop:0;ob._shown=s;
+  let h,p,body,nextTxt='Avanti',ok=true;
+  if(s===0){
+    h=ob.editing?'Regione':'Benvenuto su CheSiGuarda';
+    p=ob.editing?'Da dove guardi la TV? Cambia la regione per aggiornare l’elenco dei servizi.':'Ti aiuto a scegliere cosa guardare stasera tra i servizi che hai già. Prima di tutto: in che paese guardi la TV?';
+    body=`<div class="ob-grid">${REGIONS.map(([c,n])=>`<button data-act="obRegion" data-v="${c}" class="ob-opt ${c===ob.region?'on':''}" aria-pressed="${c===ob.region}">${esc(n)}</button>`).join('')}</div>`;
+  }else if(s===1){
+    h='Quali servizi hai?';
+    p=`Scegli quelli a cui sei abbonato, fino a ${MAX_SERV}: vedrai solo titoli che puoi guardare subito. Scelti: <b>${ob.sel.length}</b> su ${MAX_SERV}.`;
+    body=!ob.list?`<p class="ob-p">Carico i servizi di ${esc(regionName(ob.region))}…</p>`
+      :(ob.err?`<p class="ob-note">Elenco completo non disponibile: ti mostro i servizi principali. Potrai cambiarli dalle impostazioni.</p>`:'')
+       +`<div class="ob-grid">${ob.list.map(r=>{const k=rowKey(r),on=ob.sel.includes(k);return `<button data-act="obProv" data-v="${k}" class="ob-opt ${on?'on':''}" aria-pressed="${on}"><span class="ob-sw" style="background:${PROVIDERS[k]?PROVIDERS[k].c:`hsl(${hueOf(r.id)} 55% 36%)`}"></span><span>${esc(r.name)}</span></button>`}).join('')}</div>`;
+    ok=!!ob.list&&ob.sel.length>0;
+  }else{
+    h='Chi guarda?';p='Potrai cambiare profilo quando vuoi dall’intestazione.';nextTxt='Inizia';
+    body=`<div class="ob-list">${Object.entries(PROFILES).map(([k,l])=>`<button data-act="obProfile" data-v="${k}" class="ob-opt ${k===ob.profile?'on':''}" aria-pressed="${k===ob.profile}"><span>${l}<small>${PROFILE_HINT[k]}</small></span></button>`).join('')}</div>`;
+  }
+  const back=s>0?`<button data-act="obBack" class="btn btn-g">Indietro</button>`:'';
+  el.innerHTML=`<div class="ob-top"><div class="ob-dots">${[0,1,2].map(i=>`<span class="ob-dot ${i<=s?'on':''}"></span>`).join('')}</div>${ob.editing?`<button data-act="obCancel" class="w-9 h-9 shrink-0 rounded-full bg-[var(--s2)] text-xs" aria-label="Annulla">✕</button>`:''}</div>
+    <div class="ob-body"><h2 class="ob-h">${h}</h2><p class="ob-p">${p}</p>${body}</div>
+    <div class="ob-foot">${back}<button data-act="obNext" class="btn btn-p" ${ok?'':'disabled'}>${nextTxt}</button></div>`;
+  el.querySelector('.ob-body').scrollTop=keep;
+}
+function obNext(){
+  if(ob.step===0){ob.step=1;if(ob.listRegion!==ob.region||!ob.list)obLoadList();else renderOnboard()}
+  else if(ob.step===1){ob.step=2;renderOnboard()}
+  else obFinish();
+}
+function obFinish(){
+  ob.sel.forEach(k=>registerProvider(k,ob.names[k]||k));
+  S.region=ob.region;S.providers=[...ob.sel];S.owned=[...ob.sel];S.profile=ob.profile;
+  S.podium=[];S.items=[];S.found={};
+  localStorage.setItem('pp_onboarded','1');
+  save();closeOnboard();render();loadCatalog();
+}
+
+if(localStorage.getItem('pp_onboarded')!=='1'&&!localStorage.getItem('pp_providers')){render();openOnboard(false)}   /* primo avvio: prima la configurazione, poi il catalogo */
+else{render();loadCatalog()}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

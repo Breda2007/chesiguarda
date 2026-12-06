@@ -1,5 +1,5 @@
-/* PoltronaTre — service worker: l'interfaccia funziona offline, i dati TMDB no (restano sempre freschi). */
-const CACHE = 'poltronatre-v1';
+/* CheSiGuarda — service worker: l'interfaccia funziona offline, i dati TMDB no (restano sempre freschi). */
+const CACHE = 'chesiguarda-v2';
 const FILES = ['./', 'index.html', 'manifest.json', 'icone/icon-192.png', 'icone/icon-512.png', 'icone/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
