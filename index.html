@@ -61,6 +61,9 @@
   button.w-8::after,button.w-9::after{content:'';position:absolute;inset:-6px}
   :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
   .ico{flex-shrink:0;display:inline-block;vertical-align:-.2em}
+  #toTop{position:fixed;right:1rem;bottom:calc(6rem + env(safe-area-inset-bottom));z-index:35;width:48px;height:48px;border-radius:50%;background:var(--s2);border:1px solid rgba(255,255,255,.12);color:var(--tx);display:grid;place-items:center;box-shadow:0 8px 24px -8px rgba(0,0,0,.7);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+  #toTop.show{opacity:1;pointer-events:auto;transform:none}
+  #toTop:hover{background:var(--s1)}
   .lbl{display:none}
   @media (min-width:640px){.lbl{display:inline}}
 
@@ -92,10 +95,10 @@
 <!-- HEADER -->
 <header class="sticky top-0 z-30 bg-[#0E0D0C]/80 backdrop-blur-xl border-b border-white/5">
   <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2">
+    <button data-act="home" class="flex items-center gap-2" style="min-height:44px" aria-label="CheSiGuarda: torna all'inizio">
       <img src="icone/icon-192.png" alt="" width="36" height="36" class="w-9 h-9 shrink-0" style="border-radius:10px">
       <span class="display font-extrabold text-lg hidden sm:block">CheSiGuarda</span>
-    </div>
+    </button>
     <div id="profiles" class="flex p-1 rounded-full bg-[var(--s1)] border border-white/5"></div>
     <div class="flex gap-2">
     <button data-act="openSearch" class="w-9 h-9 rounded-full bg-[var(--s1)] border border-white/5 grid place-items-center hover:bg-[var(--s2)]" aria-label="Cerca un titolo"><span data-ico="search"></span></button>
@@ -137,6 +140,9 @@
     <div id="grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
   </section>
 </main>
+
+<!-- TORNA SU -->
+<button id="toTop" data-act="top" aria-label="Torna su"><span data-ico="arrowUp" data-s="20"></span></button>
 
 <!-- NAV -->
 <nav class="fixed bottom-4 inset-x-0 z-40 flex justify-center px-4 pointer-events-none">
@@ -2534,6 +2540,7 @@ const IC={
   sparkles:'<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/>',
   smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>',
   zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  arrowUp:'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
   home:'<path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   tv:'<rect x="2" y="7" width="20" height="13" rx="2"/><path d="m17 2-5 5-5-5"/>',
   trophy:'<path d="M6 4h12v5a6 6 0 0 1-12 0z"/><path d="M6 6H3v1a4 4 0 0 0 4 4"/><path d="M18 6h3v1a4 4 0 0 1-4 4"/><path d="M12 15v4"/><path d="M8 21h8"/>',
@@ -3007,6 +3014,8 @@ document.addEventListener('click',e=>{
   switch(a){
     case'closeBtn':closeAll();break;
     case'openOnboard':closeAll();openOnboard(true);break;
+    case'home':closeAll();if(S.tab!=='discover'){S.tab='discover';render()}goTop();break;   /* tocco sul logo: torna a Scopri, in cima */
+    case'top':goTop();break;
     case'obRegion':ob.region=v;renderOnboard();break;
     case'obProv':{if(ob.sel.includes(v))ob.sel=ob.sel.filter(x=>x!==v);else{if(ob.sel.length>=MAX_SERV){toast('Massimo '+MAX_SERV+' servizi');break}ob.sel.push(v)}renderOnboard();break}
     case'obProfile':ob.profile=v;renderOnboard();break;
@@ -3142,6 +3151,8 @@ function obFinish(){
   save();closeOnboard();render();loadCatalog();
 }
 
+const goTop=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+addEventListener('scroll',()=>$('toTop').classList.toggle('show',scrollY>500),{passive:true});   /* la freccia compare dopo aver scorso un po' */
 document.querySelectorAll('[data-ico]').forEach(e=>{e.innerHTML=ico(e.dataset.ico,Number(e.dataset.s)||18)});   /* icone dei pulsanti fissi */
 if(localStorage.getItem('pp_onboarded')!=='1'&&!localStorage.getItem('pp_providers')){render();openOnboard(false)}   /* primo avvio: prima la configurazione, poi il catalogo */
 else{render();loadCatalog()}
