@@ -58,6 +58,9 @@
   button.w-8:not(.absolute):not(.fixed),button.w-9:not(.absolute):not(.fixed){position:relative}
   button.w-8::after,button.w-9::after{content:'';position:absolute;inset:-6px}
   :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+  .ico{flex-shrink:0;display:inline-block;vertical-align:-.2em}
+  .lbl{display:none}
+  @media (min-width:640px){.lbl{display:inline}}
 
   /* ---- Primo avvio ---- */
   #onboard{position:fixed;inset:0;z-index:55;background:var(--bg);display:none;flex-direction:column}
@@ -93,8 +96,8 @@
     </div>
     <div id="profiles" class="flex p-1 rounded-full bg-[var(--s1)] border border-white/5"></div>
     <div class="flex gap-2">
-    <button data-act="openSearch" class="w-9 h-9 rounded-full bg-[var(--s1)] border border-white/5 grid place-items-center hover:bg-[var(--s2)]" aria-label="Cerca un titolo">🔍</button>
-    <button data-act="openSettings" class="w-9 h-9 rounded-full bg-[var(--s1)] border border-white/5 grid place-items-center hover:bg-[var(--s2)]" aria-label="Impostazioni">⚙️</button>
+    <button data-act="openSearch" class="w-9 h-9 rounded-full bg-[var(--s1)] border border-white/5 grid place-items-center hover:bg-[var(--s2)]" aria-label="Cerca un titolo"><span data-ico="search"></span></button>
+    <button data-act="openSettings" class="w-9 h-9 rounded-full bg-[var(--s1)] border border-white/5 grid place-items-center hover:bg-[var(--s2)]" aria-label="Impostazioni"><span data-ico="settings"></span></button>
     </div>
   </div>
 </header>
@@ -115,7 +118,7 @@
         <h2 id="heading" class="display font-extrabold text-2xl mt-0.5">Scopri</h2>
       </div>
       <button data-act="openFilters" class="chip flex items-center gap-2 !bg-[var(--s1)]">
-        <span>🎛️ Filtri</span><span id="fBadge" class="min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--ac)] text-white text-[10px] grid place-items-center">0</span>
+        <span class="flex items-center gap-1.5"><span data-ico="sliders" data-s="16"></span>Filtri</span><span id="fBadge" class="min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--ac)] text-white text-[10px] grid place-items-center">0</span>
       </button>
     </div>
     <div id="moods" class="flex gap-2 overflow-x-auto no-sb -mx-4 px-4"></div>
@@ -154,7 +157,7 @@
 <div id="sh-settings" class="sheet fixed inset-0 z-50 bg-black/60 backdrop-blur-sm items-end md:items-center justify-center fade" data-act="close">
   <div class="up w-full md:max-w-md bg-[var(--s1)] rounded-t-[32px] md:rounded-[32px] border border-white/10 max-h-[88vh] overflow-y-auto p-6 space-y-5">
     <div class="flex items-center justify-between"><h3 class="display font-extrabold text-xl">Impostazioni</h3>
-      <button data-act="closeBtn" class="w-8 h-8 rounded-full bg-[var(--s2)] text-xs">✕</button></div>
+      <button data-act="closeBtn" class="w-8 h-8 rounded-full bg-[var(--s2)] grid place-items-center" aria-label="Chiudi"><span data-ico="x" data-s="15"></span></button></div>
     <div class="flex items-center justify-between gap-4"><div><p class="font-bold text-sm">Escludi Horror</p><p class="text-xs text-[var(--mut)]">Mai nei suggerimenti</p></div><button id="tgHorror" data-act="tgHorror" class="toggle"></button></div>
     <div class="flex items-center justify-between gap-4"><div><p class="font-bold text-sm">Nascondi i già visti</p><p class="text-xs text-[var(--mut)]">Nella scheda Scopri</p></div><button id="tgSeen" data-act="tgSeen" class="toggle"></button></div>
     <div id="discardedBox" class="hidden items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--s2)]">
@@ -166,12 +169,12 @@
       <button data-act="openOnboard" class="btn btn-g !py-1.5 !px-3 !text-xs">Modifica</button>
     </div>
     <div class="h-px bg-white/5"></div>
-    <div class="space-y-2">
-      <div class="flex items-center justify-between"><p class="font-bold text-sm">Catalogo reale TMDB</p><span id="apiState" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full"></span></div>
+    <details class="space-y-2">
+      <summary class="flex items-center justify-between gap-3 cursor-pointer" style="min-height:44px"><span class="font-bold text-sm">Avanzate · chiave TMDB personale</span><span id="apiState" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full"></span></summary>
       <p id="keyHelp" class="text-xs text-[var(--mut)] leading-relaxed">Facoltativo: puoi usare una tua chiave personale. Registrati gratis su <a class="underline text-[var(--ac)]" target="_blank" rel="noopener" href="https://www.themoviedb.org/signup">themoviedb.org</a>, poi Impostazioni → API e incolla la chiave v3 o il token v4. Resta solo su questo dispositivo.</p>
       <input id="apiKey" placeholder="Chiave API…" class="w-full bg-[var(--bg)] border border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-[var(--ac)]" />
       <div class="flex gap-2"><button data-act="saveKey" class="btn btn-p flex-1">Usa questa chiave</button><button data-act="clearKey" class="btn btn-g">Rimuovi</button></div>
-    </div>
+    </details>
     <div id="shareBox" class="space-y-3">
       <div class="h-px bg-white/5"></div>
       <p class="font-bold text-sm">Condividi CheSiGuarda</p>
@@ -182,8 +185,8 @@
     </div>
     <div class="h-px bg-white/5"></div>
     <div class="flex gap-2">
-      <button data-act="export" class="btn btn-g flex-1">⬇ Esporta backup</button>
-      <button data-act="import" class="btn btn-g flex-1">⬆ Importa</button>
+      <button data-act="export" class="btn btn-g flex-1"><span data-ico="download" data-s="16"></span> Esporta backup</button>
+      <button data-act="import" class="btn btn-g flex-1"><span data-ico="upload" data-s="16"></span> Importa</button>
       <input type="file" id="importFile" accept=".json" class="hidden" />
     </div>
   </div>
@@ -194,7 +197,7 @@
   <div class="up w-full md:max-w-xl bg-[var(--s1)] rounded-t-[32px] md:rounded-[32px] border border-white/10 h-[88vh] md:h-[80vh] flex flex-col">
     <div class="flex items-center gap-2 px-5 pt-5 pb-3">
       <input id="q" type="search" autocomplete="off" placeholder="Cerca un film o una serie…" class="flex-1 min-w-0 bg-[var(--bg)] border border-white/10 rounded-full px-4 py-3 text-sm focus:outline-none focus:border-[var(--ac)]" />
-      <button data-act="closeBtn" class="w-9 h-9 shrink-0 rounded-full bg-[var(--s2)] text-xs" aria-label="Chiudi">✕</button>
+      <button data-act="closeBtn" class="w-9 h-9 shrink-0 rounded-full bg-[var(--s2)] text-xs" aria-label="Chiudi"><span data-ico="x" data-s="15"></span></button>
     </div>
     <p class="px-5 pb-2 text-[11px] text-[var(--mut)]">Disponibilità in <span id="regName">Italia</span> su tutti i servizi. Tocca un titolo per i dettagli.</p>
     <div id="qres" class="flex-1 overflow-y-auto px-5 pb-6 space-y-3"></div>
@@ -2518,6 +2521,35 @@ var qrcode = function() {
 /* ---------- SERVIZI STREAMING ---------- */
 /* Per aggiungere un servizio basta una riga qui: 'tmdb' è l'ID del provider su TMDB (si può mettere più ID con |) */
 const enc=encodeURIComponent;
+/* ---------- ICONE (stesso stile a linea ovunque, prendono il colore del testo) ---------- */
+const IC={
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  sliders:'<path d="M4 6h9"/><path d="M17 6h3"/><circle cx="15" cy="6" r="2"/><path d="M4 12h3"/><path d="M11 12h9"/><circle cx="9" cy="12" r="2"/><path d="M4 18h11"/><path d="M19 18h1"/><circle cx="17" cy="18" r="2"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  sparkles:'<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/>',
+  smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>',
+  zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  home:'<path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  tv:'<rect x="2" y="7" width="20" height="13" rx="2"/><path d="m17 2-5 5-5-5"/>',
+  trophy:'<path d="M6 4h12v5a6 6 0 0 1-12 0z"/><path d="M6 6H3v1a4 4 0 0 0 4 4"/><path d="M18 6h3v1a4 4 0 0 1-4 4"/><path d="M12 15v4"/><path d="M8 21h8"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+  users:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><circle cx="17.5" cy="8" r="3"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/>',
+  heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+  compass:'<circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>',
+  bookmark:'<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  shuffle:'<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  play:'<path d="M6 4l14 8-14 8z"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+  ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',
+  gem:'<path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>'
+};
+const ico=(n,s=18,fill=false)=>`<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const PROVIDERS={
   prime:{n:'Prime Video',ab:'P',c:'#00A8E1',tmdb:'9|119',url:t=>`https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${enc(t)}`},
   netflix:{n:'Netflix',ab:'N',c:'#E50914',tmdb:'8',url:t=>`https://www.netflix.com/search?q=${enc(t)}`},
@@ -2545,12 +2577,12 @@ DEMO.forEach(i=>i.key=keyOf(i));
 const GENRES={28:'Azione',12:'Avventura',16:'Animazione',35:'Commedia',80:'Crime',99:'Doc',18:'Dramma',10751:'Famiglia',14:'Fantasy',27:'Horror',9648:'Mistero',10749:'Romance',878:'Sci-Fi',53:'Thriller'};
 const DEF_F={type:'all',genre:0,rating:7,runtime:999,year:1970};
 const MOODS={
-  all:{l:'✨ Tutto',f:{}},
-  leggera:{l:'🍿 Leggera',f:{type:'movie',genre:35,runtime:120,rating:6.5}},
-  adrenalina:{l:'⚡ Adrenalina',f:{genre:53}},
-  famiglia:{l:'🧸 Famiglia',f:{genre:16,rating:6.5}},
-  binge:{l:'📺 Serie',f:{type:'tv',rating:7.5}},
-  capolavori:{l:'🏆 Capolavori',f:{rating:7.8}}
+  all:{l:ico('sparkles',16)+' Tutto',f:{}},
+  leggera:{l:ico('smile',16)+' Leggera',f:{type:'movie',genre:35,runtime:120,rating:6.5}},
+  adrenalina:{l:ico('zap',16)+' Adrenalina',f:{genre:53}},
+  famiglia:{l:ico('home',16)+' Famiglia',f:{genre:16,rating:6.5}},
+  binge:{l:ico('tv',16)+' Serie',f:{type:'tv',rating:7.5}},
+  capolavori:{l:ico('trophy',16)+' Capolavori',f:{rating:7.8}}
 };
 const FILTERS=[
   {k:'type',t:'Formato',o:[['all','Tutto'],['movie','Film'],['tv','Serie']]},
@@ -2559,11 +2591,11 @@ const FILTERS=[
   {k:'runtime',t:'Durata film',o:[[999,'Qualsiasi'],[100,'≤ 1h40'],[120,'≤ 2h'],[140,'≤ 2h20']]},
   {k:'year',t:'Uscita',o:[[1970,'Sempre'],[2000,'Dal 2000'],[2015,'Dal 2015'],[2020,'Dal 2020'],[2024,'2024+']]}
 ];
-const PROFILES={io:'👤 Io',coppia:'💑 Coppia',famiglia:'🧸 Famiglia'};
+const PROFILES={io:ico('user',15)+' Io',coppia:ico('heart',15)+' Coppia',famiglia:ico('users',15)+' Famiglia'};
 /* Indirizzo del Worker Cloudflare che aggiunge la chiave TMDB (es. 'https://poltronatre.nome.workers.dev').
    Vuoto = nessun Worker: l'app usa la chiave personale oppure la modalità demo. */
 const WORKER_URL='https://poltronatre.breda2007.workers.dev';
-const TABS={discover:['🧭','Scopri'],watchlist:['🔖','Salvati'],watched:['✅','Visti']};
+const TABS={discover:[ico('compass',17),'Scopri'],watchlist:[ico('bookmark',17),'Salvati'],watched:[ico('eye',17),'Visti']};
 const emptyUser=()=>({watchlist:[],watched:[],discarded:[]});
 const readJSON=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(_){return d}};
 
@@ -2720,7 +2752,7 @@ function render(){
   $('profiles').innerHTML=Object.entries(PROFILES).map(([k,l])=>`<button data-act="profile" data-v="${k}" class="px-3 py-1.5 rounded-full text-xs font-extrabold transition ${k===S.profile?'bg-white text-[#0E0D0C]':'text-[var(--mut)] hover:text-white'}">${l}</button>`).join('');
   $('moods').innerHTML=Object.entries(MOODS).map(([k,m])=>`<button data-act="mood" data-v="${k}" class="chip ${k===S.mood?'on':''}">${m.l}</button>`).join('');
   $('provs').innerHTML=`<span class="text-[11px] font-extrabold uppercase tracking-[.16em] text-[var(--mut)] self-center pr-1">Servizi</span>`+S.owned.filter(k=>PROVIDERS[k]).map(k=>[k,PROVIDERS[k]]).map(([k,p])=>`<button data-act="prov" data-v="${k}" class="chip flex items-center gap-1.5 ${S.providers.includes(k)?'on':''}"><span class="w-2 h-2 rounded-full" style="background:${p.c}"></span>${esc(p.n)}</button>`).join('')
-    +`<button data-act="openOnboard" class="chip" aria-label="Modifica regione e servizi">＋ Servizi</button>`;
+    +`<button data-act="openOnboard" class="chip" aria-label="Modifica regione e servizi">${ico('plus',14)} Servizi</button>`;
   $('regName').textContent=regionName(S.region);
   $('regSummary').textContent=`${regionName(S.region)} · ${S.owned.length} serviz${S.owned.length===1?'io':'i'}`;
   $('nav').innerHTML=Object.entries(TABS).map(([k,[e,l]])=>{
@@ -2761,10 +2793,10 @@ function renderHero(){
       <p class="text-sm text-white/70 leading-relaxed line-clamp-3">${esc(i.overview)}</p>
       <div class="flex flex-wrap items-center gap-2 pt-2">
         ${watchBtns(i,{max:3})}
-        <button data-act="save" data-id="${i.key}" class="btn btn-g ${saved?'on':''}" aria-label="Salva">🔖</button>
-        <button data-act="seenHero" data-id="${i.key}" class="btn btn-g" aria-label="Già visto">✅</button>
-        <button data-act="shuffle" class="btn btn-g">🎲 Cambia</button>
-        <button data-act="ideas" class="btn btn-g">✨ Tre idee</button>
+        <button data-act="save" data-id="${i.key}" class="btn btn-g ${saved?'on':''}" aria-label="Salva">${ico('bookmark',18,saved)}<span class="lbl">${saved?'Salvato':'Salva'}</span></button>
+        <button data-act="seenHero" data-id="${i.key}" class="btn btn-g" aria-label="Già visto">${ico('check',18)}<span class="lbl">Già visto</span></button>
+        <button data-act="shuffle" class="btn btn-g">${ico('shuffle',16)} Cambia</button>
+        <button data-act="ideas" class="btn btn-g">${ico('sparkles',16)} Tre idee</button>
       </div>
     </div>`;
 }
@@ -2773,8 +2805,8 @@ function renderPodium(){
   const p=$('podium');
   if(S.tab!=='discover'||!S.podium.length){p.classList.add('hidden');return}
   p.classList.remove('hidden');
-  const L=['🥇 Scelta top','💎 Perla nascosta','⚡ Sorpresa'];
-  p.innerHTML=`<div class="flex items-center justify-between"><h2 class="display font-extrabold text-xl">Tre idee per stasera</h2><button data-act="closeIdeas" class="text-xs font-bold text-[var(--mut)] hover:text-white">Chiudi ✕</button></div>
+  const L=[ico('trophy',13)+' Scelta top',ico('gem',13)+' Perla nascosta',ico('zap',13)+' Sorpresa'];
+  p.innerHTML=`<div class="flex items-center justify-between"><h2 class="display font-extrabold text-xl">Tre idee per stasera</h2><button data-act="closeIdeas" class="text-xs font-bold text-[var(--mut)] hover:text-white flex items-center gap-1">Chiudi ${ico('x',13)}</button></div>
   <div class="grid md:grid-cols-3 gap-3">${S.podium.map((i,n)=>`
     <div class="flex gap-3 p-3 rounded-3xl bg-[var(--s1)] border border-white/5">
       <div data-act="open" data-id="${i.key}" class="w-20 aspect-[2/3] rounded-2xl overflow-hidden shrink-0 cursor-pointer">${art(i)}</div>
@@ -2783,7 +2815,7 @@ function renderPodium(){
         <h3 data-act="open" data-id="${i.key}" class="display font-bold text-base leading-tight line-clamp-2 cursor-pointer">${esc(i.title)}</h3>
         <p class="text-[11px] font-bold text-[var(--mut)] mt-0.5 flex items-center gap-1.5">★ ${i.rating} · ${i.year} <span class="flex gap-1">${provBadges(i)}</span></p></div>
         <div class="flex gap-1.5">${watchBtns(i,{only:true,cls:'!py-1.5 !px-3 !text-xs'})}
-        <button data-act="reroll" data-n="${n}" class="btn btn-g !py-1.5 !px-3 !text-xs" aria-label="Cambia">↻</button></div>
+        <button data-act="reroll" data-n="${n}" class="btn btn-g !py-1.5 !px-3 !text-xs" aria-label="Cambia">${ico('shuffle',15)}</button></div>
       </div>
     </div>`).join('')}</div>`;
 }
@@ -2798,8 +2830,8 @@ function renderGrid(){
         ${art(i,{cls:'poster'})}
         <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent"></div>
         <span class="absolute bottom-2.5 left-3 text-[11px] font-extrabold text-white">★ ${i.rating}</span>
-        <span class="absolute bottom-2.5 right-3 flex gap-1">${sn?'<span class="text-xs">✅</span>':''}${provBadges(i)}</span>
-        <button data-act="save" data-id="${i.key}" aria-label="Salva" class="absolute top-2.5 right-2.5 w-9 h-9 rounded-full backdrop-blur-md grid place-items-center text-sm transition ${sv?'bg-[var(--ac)] text-white':'bg-black/40 text-white/90 hover:bg-black/60'}">🔖</button>
+        <span class="absolute bottom-2.5 right-3 flex gap-1">${sn?`<span class="text-emerald-400" title="Già visto">${ico('check',15)}</span>`:''}${provBadges(i)}</span>
+        <button data-act="save" data-id="${i.key}" aria-label="Salva" class="absolute top-2.5 right-2.5 w-9 h-9 rounded-full backdrop-blur-md grid place-items-center text-sm transition ${sv?'bg-[var(--ac)] text-white':'bg-black/40 text-white/90 hover:bg-black/60'}">${ico('bookmark',17,sv)}</button>
         ${i.media_type==='tv'?'<span class="absolute top-3 left-3 text-[9px] font-extrabold tracking-wider px-2 py-0.5 rounded-md bg-black/50 backdrop-blur-md">SERIE</span>':''}
       </div>
       <h3 data-act="open" data-id="${i.key}" class="mt-2.5 px-1 text-sm font-bold leading-snug line-clamp-1 cursor-pointer">${esc(i.title)}</h3>
@@ -2822,7 +2854,7 @@ function renderDetail(){
       <div id="trailer" class="absolute inset-0 z-10">${keep}</div>
       <div class="absolute inset-0">${art(i,{backdrop:true})}</div>
       <div class="absolute inset-0 bg-gradient-to-t from-[var(--s1)] to-transparent"></div>
-      <button data-act="closeBtn" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black/50 backdrop-blur-md text-xs">✕</button>
+      <button data-act="closeBtn" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black/50 backdrop-blur-md grid place-items-center" aria-label="Chiudi">${ico('x',15)}</button>
     </div>
     <div class="p-6 pt-2 space-y-4">
       <h3 class="display font-extrabold text-2xl leading-tight">${esc(i.title)}</h3>
@@ -2835,14 +2867,14 @@ function renderDetail(){
       </div>
       <p class="text-sm text-white/70 leading-relaxed">${esc(i.overview)}</p>
       <div class="grid grid-cols-3 gap-2">
-        <button data-act="save" data-id="${i.key}" class="btn btn-g ${sv?'on':''}">🔖 ${sv?'Salvato':'Salva'}</button>
-        <button data-act="seen" data-id="${i.key}" class="btn btn-g ${sn?'on':''}">✅ ${sn?'Visto':'Segna visto'}</button>
-        <a href="${ytSearch(i.title)}" target="_blank" rel="noopener" class="btn btn-g">🎬 Trailer</a>
+        <button data-act="save" data-id="${i.key}" class="btn btn-g ${sv?'on':''}">${ico('bookmark',16,sv)} ${sv?'Salvato':'Salva'}</button>
+        <button data-act="seen" data-id="${i.key}" class="btn btn-g ${sn?'on':''}">${ico('check',16)} ${sn?'Visto':'Segna visto'}</button>
+        <a href="${ytSearch(i.title)}" target="_blank" rel="noopener" class="btn btn-g">${ico('play',16)} Trailer</a>
       </div>
       <div class="flex flex-wrap gap-2">${watchBtns(i,{max:4,cls:'flex-1 !py-3.5'})}</div>
       <div class="flex gap-2">
-        <a href="${tmdbWatch(i)}" target="_blank" rel="noopener" class="btn btn-g flex-1">📍 Dove guardarlo (tutti i servizi)</a>
-        <button data-act="discard" data-id="${i.key}" class="btn btn-g !px-4" aria-label="Scarta">👎</button>
+        <a href="${tmdbWatch(i)}" target="_blank" rel="noopener" class="btn btn-g flex-1">${ico('pin',16)} Dove guardarlo (tutti i servizi)</a>
+        <button data-act="discard" data-id="${i.key}" class="btn btn-g !px-4" aria-label="Scarta">${ico('ban',18)}</button>
       </div>
     </div>`;
 }
@@ -2904,7 +2936,7 @@ function renderSearch(list,msg){
 }
 async function doSearch(q){
   const tok=doSearch.n=(doSearch.n||0)+1;
-  if(!S.apiKey){renderSearch(0,'Per cercare serve la chiave TMDB: inseriscila dalle impostazioni ⚙️.');return}
+  if(!S.apiKey){renderSearch(0,'Per cercare serve la chiave TMDB: inseriscila dalle impostazioni.');return}
   if(q.length<2){renderSearch(0,'Scrivi il titolo di un film o di una serie.');return}
   renderSearch(0,'Cerco…');
   try{
@@ -3090,7 +3122,7 @@ function renderOnboard(){
     body=`<div class="ob-list">${Object.entries(PROFILES).map(([k,l])=>`<button data-act="obProfile" data-v="${k}" class="ob-opt ${k===ob.profile?'on':''}" aria-pressed="${k===ob.profile}"><span>${l}<small>${PROFILE_HINT[k]}</small></span></button>`).join('')}</div>`;
   }
   const back=s>0?`<button data-act="obBack" class="btn btn-g">Indietro</button>`:'';
-  el.innerHTML=`<div class="ob-top"><div class="ob-dots">${[0,1,2].map(i=>`<span class="ob-dot ${i<=s?'on':''}"></span>`).join('')}</div>${ob.editing?`<button data-act="obCancel" class="w-9 h-9 shrink-0 rounded-full bg-[var(--s2)] text-xs" aria-label="Annulla">✕</button>`:''}</div>
+  el.innerHTML=`<div class="ob-top"><div class="ob-dots">${[0,1,2].map(i=>`<span class="ob-dot ${i<=s?'on':''}"></span>`).join('')}</div>${ob.editing?`<button data-act="obCancel" class="w-9 h-9 shrink-0 rounded-full bg-[var(--s2)] text-xs" aria-label="Annulla">${ico('x',15)}</button>`:''}</div>
     <div class="ob-body"><h2 class="ob-h">${h}</h2><p class="ob-p">${p}</p>${body}</div>
     <div class="ob-foot">${back}<button data-act="obNext" class="btn btn-p" ${ok?'':'disabled'}>${nextTxt}</button></div>`;
   el.querySelector('.ob-body').scrollTop=keep;
@@ -3108,6 +3140,7 @@ function obFinish(){
   save();closeOnboard();render();loadCatalog();
 }
 
+document.querySelectorAll('[data-ico]').forEach(e=>{e.innerHTML=ico(e.dataset.ico,Number(e.dataset.s)||18)});   /* icone dei pulsanti fissi */
 if(localStorage.getItem('pp_onboarded')!=='1'&&!localStorage.getItem('pp_providers')){render();openOnboard(false)}   /* primo avvio: prima la configurazione, poi il catalogo */
 else{render();loadCatalog()}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
