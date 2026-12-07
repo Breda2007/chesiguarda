@@ -2610,6 +2610,7 @@ const IC={
   plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',
   gem:'<path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
   chevR:'<path d="m9 18 6-6-6-6"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/>',
   undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'
 };
 const ico=(n,s=18,fill=false)=>`<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -2742,7 +2743,8 @@ async function tmdb(path,noLang=false){
 const demoItems=()=>DEMO.filter(i=>i.providers.some(p=>S.providers.includes(p)));
 async function loadCatalog(){
   const tok=loadCatalog.n=(loadCatalog.n||0)+1;           /* se parte un'altra richiesta, ignora questa */
-  $('loading').classList.remove('hidden');$('grid').innerHTML='';
+  S.loadErr=false;
+  $('loading').classList.remove('hidden');$('empty').classList.add('hidden');$('grid').innerHTML='';
   let items;
   if(!S.apiKey){items=demoItems()}
   else{
@@ -2776,7 +2778,7 @@ async function loadCatalog(){
       }));
       items=[...m.values()].sort((a,b)=>b.rating-a.rating);
       if(ok.length<res.length)toast('Alcune richieste non hanno risposto');
-    }catch(e){items=demoItems();toast('TMDB non raggiungibile: uso la demo')}
+    }catch(e){items=[];S.loadErr=true}   /* niente titoli finti: si mostra l'errore con "Riprova" */
   }
   if(tok!==loadCatalog.n)return;
   S.items=items;
@@ -2849,7 +2851,7 @@ function render(){
 
 function renderHero(){
   const h=$('hero'),i=byId(S.heroId),u=U();
-  h.classList.toggle('hidden',S.tab!=='discover');
+  h.classList.toggle('hidden',S.tab!=='discover'||!!S.loadErr);
   if(!i){h.innerHTML=`<div class="absolute inset-0 grid place-items-center text-center p-8"><div><p class="display font-extrabold text-2xl">Nessuna proposta</p><p class="text-sm text-[var(--mut)] mt-1">Allarga i filtri o scegli un altro servizio.</p></div></div>`;return}
   const saved=has(u.watchlist,i);
   h.innerHTML=`
@@ -2896,7 +2898,11 @@ function renderPodium(){
 
 function renderGrid(){
   const u=U(),items=pool().sort((a,b)=>b.rating-a.rating);
-  $('empty').classList.toggle('hidden',items.length>0);
+  const err=!!S.loadErr&&S.tab==='discover';
+  $('empty').classList.toggle('hidden',items.length>0&&!err);
+  $('empty').innerHTML=err
+    ?`<p class="display font-bold text-lg">Non riesco a caricare i titoli</p><p class="text-sm text-[var(--mut)] mt-1 px-6">Controlla la connessione e riprova.</p><button data-act="retry" class="btn btn-p mt-5">Riprova</button>`
+    :`<p class="display font-bold text-lg">Niente da mostrare</p><p class="text-sm text-[var(--mut)] mt-1">Prova un altro mood o allarga i filtri.</p>`;
   $('grid').innerHTML=items.map(i=>{
     const sv=has(u.watchlist,i),sn=has(u.watched,i);
     return `<article class="card group">
@@ -2946,6 +2952,7 @@ function renderDetail(){
         <a href="${ytSearch(i.title)}" target="_blank" rel="noopener" class="btn btn-g">${ico('play',16)} Trailer</a>
       </div>
       <div class="flex flex-wrap gap-2">${watchBtns(i,{max:4,cls:'flex-1 !py-3.5'})}</div>
+      <button data-act="shareTitle" data-id="${i.key}" class="btn btn-g w-full">${ico('share',16)} Manda a qualcuno</button>
       <div class="flex gap-2">
         <a href="${tmdbWatch(i)}" target="_blank" rel="noopener" class="btn btn-g flex-1">${ico('pin',16)} Dove guardarlo (tutti i servizi)</a>
         <button data-act="discard" data-id="${i.key}" class="btn btn-g !px-4" aria-label="Scarta">${ico('ban',18)}</button>
@@ -3089,6 +3096,9 @@ document.addEventListener('click',e=>{
     case'obNext':obNext();break;
     case'duoStart':duoOpen();break;
     case'duoClose':duoClose();break;
+    case'retry':loadCatalog();break;
+    case'duoRetry':{const h=duo.retry||'';duoClose();(h.startsWith('#titolo=')?titleEnterFromHash:duoEnterFromHash)(h);break}
+    case'shareTitle':shareTitle(id);break;
     case'duoN':duoReadNames();duo.n=Number(v);duoRender();break;
     case'duoMode':duoReadNames();duo.mode=v;duoRender();break;
     case'duoBegin':duoBegin();break;
@@ -3098,12 +3108,13 @@ document.addEventListener('click',e=>{
     case'duoSend':duoSendResult();break;
     case'duoYes':duoVote(true);break;
     case'duoNo':duoVote(false);break;
+    case'duoSeen':duoVote(false,true);break;
     case'duoUndo':duoUndo();break;
     case'duoGo':duo.turn=1;duo.idx=0;duo.step='turn';duoRender();break;
     case'duoPick':duo.pick=id;duoRender();break;
     case'duoList':duo.pick=null;duoRender();break;
     case'duoRandom':{const m=duoMatches();duo.pick=m[Math.floor(Math.random()*m.length)].key;duoRender();break}
-    case'duoAgain':duoDeal();duoRender();break;
+    case'duoAgain':duo.role='host';duoDeal();duoRender();break;
     case'duoSave':{const w=duo.list.find(i=>i.key===id);if(w)S.found[w.key]=S.found[w.key]||w;toggle('watchlist',id);duoRender();break}
     case'shareTab':shareTab(v);break;
     case'copyUrl':copyUrl();break;
@@ -3158,7 +3169,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
    Due modi. "same": un solo telefono passato di mano. "link": chi organizza sceglie i suoi cuori
    e manda un link; l'invitato vede gli stessi titoli, sceglie e scopre subito quelli in comune,
    poi rimanda il risultato con un altro link. Nessun server: tutto sta nel link. */
-const duo={step:'intro',mode:'same',role:'host',host:'',n:10,names:['',''],list:[],idx:0,turn:0,likes:[[],[]],pick:null,used:[],link:''};
+const duo={step:'intro',mode:'same',role:'host',host:'',n:10,names:['',''],list:[],idx:0,turn:0,likes:[[],[]],pick:null,used:[],seen:[],link:''};
 try{const nm=JSON.parse(localStorage.getItem('pp_duo_names')||'null');if(Array.isArray(nm))duo.names=[String(nm[0]||'').slice(0,20),String(nm[1]||'').slice(0,20)]}catch(_){}
 const duoHost=()=>duo.host||'Un amico';
 const duoName=t=>{
@@ -3181,21 +3192,29 @@ function duoParse(h){
 function duoOpen(){
   if(unseen().length<4){toast('Troppi pochi titoli: allarga i filtri o i servizi');return}
   closeAll();
-  Object.assign(duo,{step:'intro',mode:'same',role:'host',host:'',list:[],idx:0,turn:0,likes:[[],[]],pick:null,used:[],link:''});
+  Object.assign(duo,{step:'intro',mode:'same',role:'host',host:'',list:[],idx:0,turn:0,likes:[[],[]],pick:null,seen:[],link:''});   /* "used" resta: i titoli già proposti non tornano subito */
   $('duo').classList.add('open');duoRender();
 }
-const duoClose=()=>$('duo').classList.remove('open');
+function duoClose(){
+  $('duo').classList.remove('open');
+  const h=byId(S.heroId);if(h&&has(U().watched,h))pickHero();
+  render();   /* i titoli segnati come visti spariscono dalla home */
+}
 function duoDeal(){
   let c=unseen().filter(i=>!duo.used.includes(i.key));
   if(c.length<Math.min(duo.n,4)){duo.used=[];c=unseen()}
   c=c.sort((a,b)=>b.rating-a.rating).slice(0,Math.max(duo.n*3,30)).sort(()=>Math.random()-.5);
   duo.list=c.slice(0,duo.n);
   duo.used.push(...duo.list.map(i=>i.key));
-  Object.assign(duo,{idx:0,turn:0,likes:[[],[]],pick:null,step:'turn'});
+  Object.assign(duo,{idx:0,turn:0,likes:[[],[]],pick:null,seen:[],step:'turn'});
 }
-function duoVote(like){
+function duoVote(like,seen=false){
   if(duo.step!=='turn')return;
-  if(like)duo.likes[duo.turn].push(duo.list[duo.idx].key);
+  const cur=duo.list[duo.idx];
+  if(like)duo.likes[duo.turn].push(cur.key);
+  if(seen&&!has(U().watched,cur)){   /* già visto: lo metto tra i visti, così non torna più */
+    U().watched.push(cur.key);S.saved[cur.key]=slim(cur);save();duo.seen.push(cur.key);
+  }
   duo.idx++;
   if(duo.idx>=duo.list.length){
     if(duo.turn===1)duo.step='result';
@@ -3208,8 +3227,10 @@ function duoVote(like){
 }
 function duoUndo(){
   if(duo.step!=='turn'||!duo.idx)return;
-  duo.idx--;const k=duo.list[duo.idx].key;
-  duo.likes[duo.turn]=duo.likes[duo.turn].filter(x=>x!==k);duoRender();
+  duo.idx--;const it=duo.list[duo.idx],k=it.key;
+  duo.likes[duo.turn]=duo.likes[duo.turn].filter(x=>x!==k);
+  if(duo.seen.includes(k)){duo.seen=duo.seen.filter(x=>x!==k);const u=U();u.watched=u.watched.filter(x=>x!==k&&x!==it.id);save()}
+  duoRender();
 }
 const duoMatches=()=>duo.list.filter(i=>duo.likes[0].includes(i.key)&&duo.likes[1].includes(i.key));
 async function duoShareText(text,url){
@@ -3238,13 +3259,43 @@ async function duoLoadItems(keys){
     }catch(_){return DEMO.find(d=>d.key===k)||null}
   }));
 }
+/* condividere un singolo titolo: link #titolo= */
+function shareTitle(key){
+  const i=byId(key);if(!i)return;
+  duoShareText(`Ti va di guardare «${i.title}»${i.year?' ('+i.year+')':''}? ★ ${i.rating}`,duoBase()+'#titolo='+duoPack('',[i.key],''));
+}
+let pendingTitle=null;
+async function titleEnterFromHash(h=location.hash){
+  if(!h.startsWith('#titolo='))return;
+  const p=duoParse(h);history.replaceState(null,'',location.pathname+location.search);
+  if(!p||!p.keys.length)return;
+  const [it]=await duoLoadItems([p.keys[0]]);
+  if(!it){   /* non è arrivato: stessa schermata di errore con "Riprova" */
+    Object.assign(duo,{mode:'link',role:'viewer',step:'error',retry:h});
+    closeAll();$('duo').classList.add('open');duoRender();return;
+  }
+  pendingTitle=it;
+  if(!$('onboard').classList.contains('open'))titleShowPending();   /* al primo avvio prima la configurazione */
+}
+async function titleShowPending(){
+  const i=pendingTitle;if(!i)return;pendingTitle=null;
+  S.found[i.key]=i;closeAll();openDetail(i.key);
+  if(!S.apiKey)return;
+  try{   /* dove si guarda nella regione di chi ha ricevuto il link */
+    const w=await tmdb(`/${i.media_type}/${i.id}/watch/providers`,true);
+    const it=(w.results||{})[S.region]||{};
+    i.where={flatrate:it.flatrate||[],rent:it.rent||[],buy:it.buy||[]};
+    i.providers=i.where.flatrate.map(p=>provKey(p.provider_id)).filter((k,n,a)=>k&&a.indexOf(k)===n);
+    if(S.detailId===i.key)renderDetail();
+  }catch(_){}
+}
 /* apertura da link: #duo= (invito) oppure #duores= (risultato rimandato) */
-async function duoEnterFromHash(){
-  const h=location.hash,isInv=h.startsWith('#duo='),isRes=h.startsWith('#duores=');
+async function duoEnterFromHash(h=location.hash){
+  const isInv=h.startsWith('#duo='),isRes=h.startsWith('#duores=');
   if(!isInv&&!isRes)return;
   const p=duoParse(h);history.replaceState(null,'',location.pathname+location.search);
   if(!p||!p.keys.length)return;
-  Object.assign(duo,{mode:'link',role:isInv?'guest':'viewer',host:p.name,list:[],idx:0,turn:1,likes:[[],[]],pick:null,step:'loading',link:''});
+  Object.assign(duo,{mode:'link',role:isInv?'guest':'viewer',host:p.name,list:[],idx:0,turn:1,likes:[[],[]],pick:null,seen:[],step:'loading',link:'',retry:h});
   closeAll();$('duo').classList.add('open');duoRender();
   const items=await duoLoadItems(p.keys);
   const list=[],mask=[];
@@ -3265,8 +3316,8 @@ function duoRender(){
     body=`<div class="duo-big">${ico('users',38)}</div><h1 class="ob-h" style="text-align:center;margin-top:1.25rem">Preparo i titoli…</h1><p class="ob-p animate-pulse" style="text-align:center">Un attimo, li sto caricando.</p>`;
   }else if(s==='error'){
     top=dots('')+close;
-    body=`<div class="duo-big">${ico('ban',38)}</div><h1 class="ob-h" style="text-align:center;margin-top:1.25rem">Non riesco a caricare i titoli</h1><p class="ob-p" style="text-align:center">Controlla la connessione e riapri il link ricevuto.</p>`;
-    foot=`<button data-act="duoClose" class="btn btn-p">Chiudi</button>`;
+    body=`<div class="duo-big">${ico('ban',38)}</div><h1 class="ob-h" style="text-align:center;margin-top:1.25rem">Non riesco a caricare i titoli</h1><p class="ob-p" style="text-align:center">Controlla la connessione e riprova.</p>`;
+    foot=`<button data-act="duoClose" class="btn btn-g">Chiudi</button><button data-act="duoRetry" class="btn btn-p">Riprova</button>`;
   }else if(s==='guestIntro'){
     top=dots('')+close;
     body=`<div class="duo-big">${ico('heart',38,true)}</div><h1 class="ob-h" style="text-align:center;margin-top:1.25rem">${duo.host?esc(duo.host)+' ti ha invitato':'Sei stato invitato'}</h1>
@@ -3278,7 +3329,8 @@ function duoRender(){
     const i=duo.list[duo.idx];
     body=`<p class="duo-who"><b>${esc(duoName(duo.turn))}</b> · ${duo.idx+1} di ${duo.list.length}</p>
       <div id="duoCard" class="fade"><div class="duo-poster">${art(i)}</div>
-      <h2 class="duo-t">${esc(i.title)}</h2><p class="duo-m">${duoMeta(i)}</p><p class="duo-o">${esc(i.overview)}</p></div>`;
+      <h2 class="duo-t">${esc(i.title)}</h2><p class="duo-m">${duoMeta(i)}</p><p class="duo-o">${esc(i.overview)}</p>
+      <div class="duo-act"><button data-act="duoSeen" class="btn btn-g">${ico('check',16)} L’ho già visto</button></div></div>`;
     foot=(duo.idx?`<button data-act="duoUndo" class="btn btn-g" style="flex:0 0 52px" aria-label="Torna indietro">${ico('undo',18)}</button>`:'')
       +`<button data-act="duoNo" class="btn btn-g">${ico('x',18)} Non mi va</button><button data-act="duoYes" class="btn btn-p">${ico('heart',18,true)} Mi piace</button>`;
   }else if(s==='pass'){
@@ -3297,7 +3349,9 @@ function duoRender(){
     const m=duoMatches(),w=duo.pick?duo.list.find(i=>i.key===duo.pick):(m.length===1?m[0]:null);
     const send=isG?`<button data-act="duoSend" class="btn btn-p">Invia a ${esc(duo.host||'chi ti ha invitato')}</button>`:'';
     top=dots('<span class="ob-dot on"></span><span class="ob-dot on"></span>')+close;
-    const promo=isG||isV?`<p class="ob-note" style="text-align:center">Ti piace? CheSiGuarda è gratuita e senza account: scegli i tuoi servizi e trovi altri titoli.</p>`:'';
+    const ns=duo.seen.length;
+    const seenNote=ns?`<p class="ob-note" style="text-align:center">${ns===1?'1 titolo segnato come già visto è stato messo':ns+' titoli segnati come già visti sono stati messi'} da parte: li trovi in Visti e non te li riproponiamo.</p>`:'';
+    const promo=(isG||isV?`<p class="ob-note" style="text-align:center">Ti piace? CheSiGuarda è gratuita e senza account: scegli i tuoi servizi e trovi altri titoli.</p>`:'')+seenNote;
     if(w){
       const sv=has(U().watchlist,w);
       body=`<p class="duo-who"><b>${m.length===1||isV?'Piace a entrambi':'Ha deciso la sorte'}</b></p>
@@ -3313,7 +3367,7 @@ function duoRender(){
       foot=(lk?'':`<button data-act="duoAgain" class="btn btn-g">Nuovo giro</button>`)+`<button data-act="duoRandom" class="btn btn-p">${ico('shuffle',16)} Decide la sorte</button>`;
     }else{
       const msg=isG?`${esc(duoHost())} ne ha scelti ${duo.likes[0].length}, tu ${duo.likes[1].length}. Capita: riprovate con altri titoli.`
-        :`Capita! ${esc(duoName(0))} ha scelto ${duo.likes[0].length} titoli, ${esc(duoName(1))} ${duo.likes[1].length}. Provate con altre proposte.`;
+        :`Capita! ${esc(duoName(0))} ha scelto ${duo.likes[0].length} titoli, ${esc(duoName(1))} ${duo.likes[1].length}. Nuovo giro con altre proposte?`;
       body=`<div class="duo-big">${ico('compass',38)}</div><h1 class="ob-h" style="text-align:center;margin-top:1.25rem">Nessun titolo in comune</h1><p class="ob-p" style="text-align:center">${msg}</p>${promo}`;
       foot=isG?`<button data-act="duoClose" class="btn btn-g">Fatto</button>${send}`
         :`<button data-act="duoClose" class="btn btn-g">Chiudi</button><button data-act="duoAgain" class="btn btn-p">Nuovo giro</button>`;
@@ -3358,7 +3412,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')duoClose();
   else if(duo.step==='turn'&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))duoVote(e.key==='ArrowRight');
 });
-addEventListener('hashchange',()=>{if(/^#duo(res)?=/.test(location.hash))duoEnterFromHash()});
+addEventListener('hashchange',()=>{if(/^#duo(res)?=/.test(location.hash))duoEnterFromHash();else if(location.hash.startsWith('#titolo='))titleEnterFromHash()});
 
 /* ---------- PRIMO AVVIO: REGIONE, SERVIZI, PROFILO ---------- */
 const REGIONS=[['IT','Italia'],['CH','Svizzera'],['AT','Austria'],['DE','Germania'],['FR','Francia'],['ES','Spagna'],['PT','Portogallo'],['BE','Belgio'],['NL','Paesi Bassi'],['GB','Regno Unito'],['IE','Irlanda'],['US','Stati Uniti'],['CA','Canada'],['AU','Australia'],['BR','Brasile'],['MX','Messico']];
@@ -3438,6 +3492,7 @@ function obFinish(){
   S.podium=[];S.items=[];S.found={};
   localStorage.setItem('pp_onboarded','1');
   save();closeOnboard();render();loadCatalog();
+  titleShowPending();   /* se si era arrivati da un link a un titolo, ora si apre */
 }
 
 const goTop=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
@@ -3445,7 +3500,8 @@ addEventListener('scroll',()=>$('toTop').classList.toggle('show',scrollY>500),{p
 document.querySelectorAll('[data-ico]').forEach(e=>{e.innerHTML=ico(e.dataset.ico,Number(e.dataset.s)||18)});   /* icone dei pulsanti fissi */
 if(localStorage.getItem('pp_onboarded')!=='1'&&!localStorage.getItem('pp_providers')){render();openOnboard(false)}   /* primo avvio: prima la configurazione, poi il catalogo */
 else{render();loadCatalog()}
-duoEnterFromHash();   /* se l'app è stata aperta da un link di "Stasera in due" */
+duoEnterFromHash();   /* se l'app è stata aperta da un link di "Scegliamo insieme" */
+titleEnterFromHash();   /* o da un link a un singolo titolo */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
