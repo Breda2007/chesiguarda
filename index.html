@@ -119,13 +119,19 @@
   .duo-in{width:100%;min-height:48px;border-radius:1rem;background:var(--s1);border:1px solid var(--line);padding:0 .9rem;color:var(--tx);font-size:16px;font-weight:600}
   .duo-in:focus{outline:2px solid var(--ac);outline-offset:1px}
   .duo-lab{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:1rem 0 .4rem}
-  .duo-banner{display:flex;align-items:center;gap:.9rem;width:100%;min-height:68px;padding:.7rem .9rem;border-radius:1.25rem;text-align:left;color:var(--tx);border:1px solid rgba(var(--ac-rgb),.55);background:linear-gradient(100deg,rgba(var(--ac-rgb),.28),rgba(var(--ac-rgb),.08) 70%),var(--s1);box-shadow:0 10px 28px -16px rgba(var(--ac-rgb),.8);transition:transform .15s}
+  /* home più leggera: immagine principale più bassa sul telefono */
+  #hero,#hero .hero-in{min-height:320px}
+  #hero .hero-in{padding:1.25rem;gap:.5rem}
+  #hero .hero-in h1{font-size:1.875rem;line-height:1.05}
+  #hero .hero-in p.hero-ov{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  @media(min-width:640px){#hero,#hero .hero-in{min-height:420px}#hero .hero-in{padding:2.25rem;gap:.75rem}#hero .hero-in h1{font-size:3rem;line-height:1.02}#hero .hero-in p.hero-ov{-webkit-line-clamp:3}}
+  .duo-banner{display:flex;align-items:center;gap:.9rem;width:100%;min-height:56px;padding:.5rem .8rem;border-radius:1.1rem;text-align:left;color:var(--tx);border:1px solid rgba(var(--ac-rgb),.55);background:linear-gradient(100deg,rgba(var(--ac-rgb),.28),rgba(var(--ac-rgb),.08) 70%),var(--s1);box-shadow:0 10px 28px -16px rgba(var(--ac-rgb),.8);transition:transform .15s}
   .duo-banner:active{transform:scale(.985)}
   .duo-banner:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-  .duo-banner-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ac);color:#fff;flex-shrink:0}
+  .duo-banner-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ac);color:#fff;flex-shrink:0}
   .duo-banner-tx{display:flex;flex-direction:column;flex:1;min-width:0}
-  .duo-banner-tx b{font-family:'Fraunces',serif;font-weight:800;font-size:1.1rem;line-height:1.15}
-  .duo-banner-tx small{font-size:12.5px;color:rgba(245,241,234,.75);font-weight:600;line-height:1.3;margin-top:2px}
+  .duo-banner-tx b{font-family:'Fraunces',serif;font-weight:800;font-size:1.02rem;line-height:1.15}
+  .duo-banner-tx small{font-size:12px;color:rgba(245,241,234,.75);font-weight:600;line-height:1.3;margin-top:2px}
   .duo-banner-go{color:var(--ac);flex-shrink:0}
 </style>
 </head>
@@ -149,7 +155,7 @@
 <main class="max-w-6xl mx-auto px-4 pt-5 space-y-7">
 
   <!-- HERO -->
-  <section id="hero" class="relative overflow-hidden rounded-[32px] min-h-[460px] sm:min-h-[420px] border border-white/5 bg-[var(--s1)]"></section>
+  <section id="hero" class="relative overflow-hidden rounded-[32px] border border-white/5 bg-[var(--s1)]"></section>
 
   <!-- TRE IDEE -->
   <section id="podium" class="hidden space-y-3 up"></section>
@@ -157,10 +163,7 @@
   <!-- MOOD + FILTRI -->
   <section class="space-y-4">
     <div class="flex items-end justify-between gap-3">
-      <div>
-        <p class="text-[11px] font-extrabold uppercase tracking-[.18em] text-[var(--mut)]">Che serata è?</p>
-        <h2 id="heading" class="display font-extrabold text-2xl mt-0.5">Scopri</h2>
-      </div>
+      <h2 id="heading" class="display font-extrabold text-2xl">Scopri</h2>
       <div class="flex items-center gap-2">
       <button data-act="openFilters" class="chip flex items-center gap-2 !bg-[var(--s1)]">
         <span class="flex items-center gap-1.5"><span data-ico="sliders" data-s="16"></span>Filtri</span><span id="fBadge" class="min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--ac)] text-white text-[10px] grid place-items-center">0</span>
@@ -168,7 +171,7 @@
       </div>
     </div>
     <button data-act="duoStart" class="duo-banner" aria-label="Scegliamo insieme: ognuno vota, vince quello che piace a entrambi">
-      <span class="duo-banner-ic" data-ico="users" data-s="26"></span>
+      <span class="duo-banner-ic" data-ico="users" data-s="22"></span>
       <span class="duo-banner-tx"><b>Scegliamo insieme</b><small>Ognuno vota, vince quello che piace a entrambi</small></span>
       <span class="duo-banner-go" data-ico="chevR" data-s="20"></span>
     </button>
@@ -2852,16 +2855,16 @@ function renderHero(){
   h.innerHTML=`
     <div class="absolute inset-0 fade">${art(i,{backdrop:true,cls:'scale-110 '+(i.backdrop?'':'blur-0')})}</div>
     <div class="absolute inset-0 bg-gradient-to-t from-[#0E0D0C] via-[#0E0D0C]/70 to-[#0E0D0C]/10 sm:bg-gradient-to-r sm:from-[#0E0D0C] sm:via-[#0E0D0C]/70 sm:to-transparent"></div>
-    <div class="relative h-full min-h-[460px] sm:min-h-[420px] p-6 sm:p-9 flex flex-col justify-end sm:max-w-[65%] gap-3 fade">
+    <div class="hero-in relative h-full flex flex-col justify-end sm:max-w-[65%] fade">
       <span class="text-[11px] font-extrabold uppercase tracking-[.18em] text-[var(--ac)]">Stasera ${S.profile==='io'?'per te':S.profile==='coppia'?'per voi due':'per tutti'}</span>
-      <h1 data-act="open" data-id="${i.key}" class="display font-extrabold text-4xl sm:text-5xl leading-[1.02] cursor-pointer">${esc(i.title)}</h1>
+      <h1 data-act="open" data-id="${i.key}" class="display font-extrabold cursor-pointer">${esc(i.title)}</h1>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-white/70">
         <span class="px-2 py-0.5 rounded-md bg-amber-400/15 text-amber-300">★ ${i.rating}</span>
         <span>${i.year}</span><span>${i.media_type==='movie'?'Film':'Serie TV'}</span>
         ${i.runtime?`<span>${i.runtime} min</span>`:''}<span class="text-white/50">${esc(gname(i))}</span>
         <span class="flex gap-1">${provBadges(i)}</span>
       </div>
-      <p class="text-sm text-white/70 leading-relaxed line-clamp-3">${esc(i.overview)}</p>
+      <p class="hero-ov text-sm text-white/70 leading-relaxed">${esc(i.overview)}</p>
       <div class="flex flex-wrap items-center gap-2 pt-2">
         ${watchBtns(i,{max:3})}
         <button data-act="save" data-id="${i.key}" class="btn btn-g ${saved?'on':''}" aria-label="Salva">${ico('bookmark',18,saved)}<span class="lbl">${saved?'Salvato':'Salva'}</span></button>
