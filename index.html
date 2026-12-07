@@ -133,6 +133,14 @@
   .duo-in{width:100%;min-height:48px;border-radius:1rem;background:var(--s1);border:1px solid var(--line);padding:0 .9rem;color:var(--tx);font-size:16px;font-weight:600}
   .duo-in:focus{outline:2px solid var(--ac);outline-offset:1px}
   .duo-lab{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:1rem 0 .4rem}
+  /* guida "tre cose da sapere" */
+  #guide .gd{padding:1.1rem 1.1rem 1rem;border-radius:1.5rem;background:var(--s1);border:1px solid rgba(var(--ac-rgb),.4)}
+  #guide .gd h2{font-family:'Fraunces',serif;font-weight:800;font-size:1.25rem;line-height:1.15}
+  #guide .gd ol{list-style:none;margin:.9rem 0 1rem;padding:0;display:flex;flex-direction:column;gap:.85rem}
+  #guide .gd li{display:flex;gap:.8rem;align-items:flex-start}
+  #guide .gd-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(var(--ac-rgb),.18);color:var(--ac);flex-shrink:0}
+  #guide .gd b{display:block;font-size:14px;line-height:1.25}
+  #guide .gd small{display:block;font-size:12.5px;color:rgba(245,241,234,.72);line-height:1.4;margin-top:2px}
   /* home più leggera: immagine principale più bassa sul telefono */
   #hero,#hero .hero-in{min-height:320px}
   #hero .hero-in{padding:1.25rem;gap:.5rem}
@@ -167,6 +175,9 @@
 </header>
 
 <main class="max-w-6xl mx-auto px-4 pt-5 space-y-7">
+
+  <!-- GUIDA (una volta sola) -->
+  <section id="guide" class="hidden" aria-label="Come funziona"></section>
 
   <!-- HERO -->
   <section id="hero" class="relative overflow-hidden rounded-[32px] border border-white/5 bg-[var(--s1)]"></section>
@@ -238,6 +249,10 @@
     <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--s2)]">
       <div><p class="font-bold text-xs">Regione e servizi</p><p id="regSummary" class="text-[11px] text-[var(--mut)]"></p></div>
       <button data-act="openOnboard" class="btn btn-g !py-1.5 !px-3 !text-xs">Modifica</button>
+    </div>
+    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--s2)]">
+      <div><p class="font-bold text-xs">Come funziona</p><p class="text-[11px] text-[var(--mut)]">Le tre cose da sapere</p></div>
+      <button data-act="guideOpen" class="btn btn-g !py-1.5 !px-3 !text-xs">Rivedi</button>
     </div>
     <div class="h-px bg-white/5"></div>
     <details class="space-y-2">
@@ -2859,10 +2874,26 @@ function render(){
   $('discardedBox').classList.toggle('flex',u.discarded.length>0);
   const st=$('apiState');st.textContent=S.apiKey?'Attivo':'Demo';
   st.className='text-[11px] font-extrabold px-2 py-0.5 rounded-full '+(S.apiKey?'bg-emerald-500/15 text-emerald-400':'bg-amber-500/15 text-amber-400');
-  renderHero();renderPodium();renderGrid();
+  renderGuide();renderHero();renderPodium();renderGrid();
   if(S.detailId&&$('sh-detail').classList.contains('open'))renderDetail();
 }
 
+/* guida: compare una volta sola, dopo la configurazione; si può rivedere dalle impostazioni */
+function renderGuide(){
+  const g=$('guide');
+  const show=S.tab==='discover'&&(localStorage.getItem('pp_onboarded')==='1'||!!localStorage.getItem('pp_providers'))&&localStorage.getItem('pp_guide')!=='1'&&!$('onboard').classList.contains('open');
+  g.classList.toggle('hidden',!show);
+  if(!show){g.innerHTML='';return}
+  if(g.firstChild)return;
+  g.innerHTML=`<div class="gd">
+    <h2>Tre cose da sapere</h2>
+    <ol>
+      <li><span class="gd-ic">${ico('compass',18)}</span><span><b>Scopri</b><small>Vedi solo titoli che puoi guardare sui tuoi servizi. “Cambia” ne propone un altro, “Tre idee” ne propone tre.</small></span></li>
+      <li><span class="gd-ic">${ico('users',18)}</span><span><b>Scegliamo insieme</b><small>Ognuno vota, vince quello che piace a entrambi: sullo stesso telefono o a distanza con un link.</small></span></li>
+      <li><span class="gd-ic">${ico('bookmark',18)}</span><span><b>Salva, già visto, manda</b><small>Salva per dopo, segna quello che hai visto e manda un titolo a chi vuoi con “Manda a qualcuno”.</small></span></li>
+    </ol>
+    <button data-act="guideOk" class="btn btn-p w-full">Ho capito</button></div>`;
+}
 function renderHero(){
   const h=$('hero'),i=byId(S.heroId),u=U();
   h.classList.toggle('hidden',S.tab!=='discover'||!!S.loadErr);
@@ -3106,11 +3137,14 @@ document.addEventListener('click',e=>{
     case'obProv':{if(ob.sel.includes(v))ob.sel=ob.sel.filter(x=>x!==v);else{if(ob.sel.length>=MAX_SERV){toast('Massimo '+MAX_SERV+' servizi');break}ob.sel.push(v)}renderOnboard();break}
     case'obProfile':ob.profile=v;renderOnboard();break;
     case'obBack':ob.step--;renderOnboard();break;
+    case'obToRegion':ob.viaRegion=true;ob.step=0;renderOnboard();break;
     case'obCancel':closeOnboard();break;
     case'obNext':obNext();break;
     case'duoStart':duoOpen();break;
     case'duoClose':duoClose();break;
     case'retry':loadCatalog();break;
+    case'guideOk':localStorage.setItem('pp_guide','1');renderGuide();break;
+    case'guideOpen':localStorage.removeItem('pp_guide');closeAll();$('guide').innerHTML='';S.tab='discover';render();goTop();break;
     case'duoRetry':{const h=duo.retry||'';duoClose();(h.startsWith('#titolo=')?titleEnterFromHash:duoEnterFromHash)(h);break}
     case'shareTitle':shareTitle(id);break;
     case'duoN':duoReadNames();duo.n=Number(v);duoRender();break;
@@ -3460,8 +3494,10 @@ function registerProvider(key,name){
 const ob={step:0,region:'IT',listRegion:null,sel:[],names:{},list:null,err:false,profile:'io',editing:false};
 const rowKey=r=>provKey(r.id)||('t'+r.id);
 function openOnboard(editing){
-  Object.assign(ob,{editing:!!editing,step:0,region:S.region,listRegion:null,sel:editing?S.providers.filter(p=>PROVIDERS[p]):[],names:{},list:null,err:false,profile:S.profile});
+  /* primo avvio: si parte dai servizi (regione Italia di default); il paese si cambia con un link discreto */
+  Object.assign(ob,{editing:!!editing,viaRegion:false,step:editing?0:1,region:S.region,listRegion:null,sel:editing?S.providers.filter(p=>PROVIDERS[p]):[],names:{},list:null,err:false,profile:S.profile});
   $('onboard').classList.add('open');renderOnboard();
+  if(!editing)obLoadList();
 }
 const closeOnboard=()=>$('onboard').classList.remove('open');
 async function obLoadList(){
@@ -3488,23 +3524,26 @@ function renderOnboard(){
   const el=$('onboard'),s=ob.step;
   const prev=el.querySelector('.ob-body'),keep=prev&&ob._shown===s?prev.scrollTop:0;ob._shown=s;
   let h,p,body,nextTxt='Avanti',ok=true;
+  const three=ob.editing||ob.viaRegion;   /* 3 passi solo se si cambia la regione */
   if(s===0){
-    h=ob.editing?'Regione':'Benvenuto su CheSiGuarda';
-    p=ob.editing?'Da dove guardi la TV? Cambia la regione per aggiornare l’elenco dei servizi.':'Ti aiuto a scegliere cosa guardare stasera tra i servizi che hai già. Prima di tutto: in che paese guardi la TV?';
+    h='Regione';
+    p='Da dove guardi la TV? Cambia la regione per aggiornare l’elenco dei servizi.';
     body=`<div class="ob-grid">${REGIONS.map(([c,n])=>`<button data-act="obRegion" data-v="${c}" class="ob-opt ${c===ob.region?'on':''}" aria-pressed="${c===ob.region}">${esc(n)}</button>`).join('')}</div>`;
   }else if(s===1){
-    h='Quali servizi hai?';
-    p=`Scegli quelli a cui sei abbonato, fino a ${MAX_SERV}: vedrai solo titoli che puoi guardare subito. Scelti: <b>${ob.sel.length}</b> su ${MAX_SERV}.`;
+    h=three?'Quali servizi hai?':'Benvenuto su CheSiGuarda';
+    p=(three?'':'Ti aiuto a scegliere cosa guardare stasera tra i servizi che hai già. ')+`Scegli quelli a cui sei abbonato, fino a ${MAX_SERV}: vedrai solo titoli che puoi guardare subito. Scelti: <b>${ob.sel.length}</b> su ${MAX_SERV}.`;
     body=!ob.list?`<p class="ob-p">Carico i servizi di ${esc(regionName(ob.region))}…</p>`
       :(ob.err?`<p class="ob-note">Elenco completo non disponibile: ti mostro i servizi principali. Potrai cambiarli dalle impostazioni.</p>`:'')
-       +`<div class="ob-grid">${ob.list.map(r=>{const k=rowKey(r),on=ob.sel.includes(k);return `<button data-act="obProv" data-v="${k}" class="ob-opt ${on?'on':''}" aria-pressed="${on}"><span class="ob-sw" style="background:${PROVIDERS[k]?PROVIDERS[k].c:`hsl(${hueOf(r.id)} 55% 36%)`}"></span><span>${esc(r.name)}</span></button>`}).join('')}</div>`;
+       +`<div class="ob-grid">${ob.list.map(r=>{const k=rowKey(r),on=ob.sel.includes(k);return `<button data-act="obProv" data-v="${k}" class="ob-opt ${on?'on':''}" aria-pressed="${on}"><span class="ob-sw" style="background:${PROVIDERS[k]?PROVIDERS[k].c:`hsl(${hueOf(r.id)} 55% 36%)`}"></span><span>${esc(r.name)}</span></button>`}).join('')}</div>`
+      +(three?'':`<p class="ob-note" style="margin-top:1rem">Servizi di: ${esc(regionName(ob.region))}. Non guardi la TV da qui? <button data-act="obToRegion" class="underline" style="color:var(--ac);font-weight:700;min-height:44px;padding:0 .25rem">Cambia paese</button></p>`);
     ok=!!ob.list&&ob.sel.length>0;
   }else{
     h='Chi guarda?';p='Potrai cambiare profilo quando vuoi dall’intestazione.';nextTxt='Inizia';
     body=`<div class="ob-list">${Object.entries(PROFILES).map(([k,l])=>`<button data-act="obProfile" data-v="${k}" class="ob-opt ${k===ob.profile?'on':''}" aria-pressed="${k===ob.profile}"><span>${l}<small>${PROFILE_HINT[k]}</small></span></button>`).join('')}</div>`;
   }
-  const back=s>0?`<button data-act="obBack" class="btn btn-g">Indietro</button>`:'';
-  el.innerHTML=`<div class="ob-top"><div class="ob-dots">${[0,1,2].map(i=>`<span class="ob-dot ${i<=s?'on':''}"></span>`).join('')}</div>${ob.editing?`<button data-act="obCancel" class="w-9 h-9 shrink-0 rounded-full bg-[var(--s2)] text-xs" aria-label="Annulla">${ico('x',15)}</button>`:''}</div>
+  const back=(s>1||(s===1&&three))?`<button data-act="obBack" class="btn btn-g">Indietro</button>`:'';
+  const dotN=three?[0,1,2]:[1,2];
+  el.innerHTML=`<div class="ob-top"><div class="ob-dots">${dotN.map(i=>`<span class="ob-dot ${i<=s?'on':''}"></span>`).join('')}</div>${ob.editing?`<button data-act="obCancel" class="w-9 h-9 shrink-0 rounded-full bg-[var(--s2)] text-xs" aria-label="Annulla">${ico('x',15)}</button>`:''}</div>
     <div class="ob-body"><h2 class="ob-h">${h}</h2><p class="ob-p">${p}</p>${body}</div>
     <div class="ob-foot">${back}<button data-act="obNext" class="btn btn-p" ${ok?'':'disabled'}>${nextTxt}</button></div>`;
   el.querySelector('.ob-body').scrollTop=keep;
