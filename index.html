@@ -104,7 +104,21 @@
   .duo-x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--s1);border:1px solid var(--line);flex-shrink:0}
   .duo-who{text-align:center;font-size:14px;color:var(--mut);margin-bottom:.8rem}
   .duo-who b{color:var(--ac);font-weight:800}
-  .duo-poster{width:min(100%,15rem);aspect-ratio:2/3;max-height:44vh;margin:0 auto;border-radius:1.5rem;overflow:hidden;background:var(--s1);border:1px solid var(--line);box-shadow:0 22px 50px -22px rgba(0,0,0,.9);touch-action:pan-y}
+  .duo-poster{position:relative;width:min(100%,15rem);aspect-ratio:2/3;max-height:44vh;margin:0 auto;border-radius:1.5rem;overflow:hidden;background:var(--s1);border:1px solid var(--line);box-shadow:0 22px 50px -22px rgba(0,0,0,.9);touch-action:pan-y}
+  /* schermata di voto: locandina più piccola, così i pulsanti restano sempre in vista */
+  #duoCard .duo-poster{width:min(100%,11rem);max-height:32vh}
+  #duoCard .duo-t{font-size:1.2rem;margin-top:.75rem}
+  #duoCard .duo-o{-webkit-line-clamp:2}
+  #duoCard{will-change:transform}
+  .duo-cnt{display:flex;align-items:center;gap:.35rem;flex-shrink:0;height:44px;padding:0 .85rem;border-radius:999px;background:rgba(var(--ac-rgb),.16);color:var(--ac);font-weight:800;font-size:14px}
+  .duo-tag{position:absolute;top:.9rem;padding:.3rem .7rem;border-radius:.6rem;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:0;pointer-events:none;border:2px solid currentColor;background:rgba(0,0,0,.55)}
+  .duo-tag-y{left:.8rem;color:#5fd3a0;transform:rotate(-8deg)}
+  .duo-tag-n{right:.8rem;color:#ff6b6b;transform:rotate(8deg)}
+  .duo-hint{text-align:center;font-size:11.5px;color:var(--mut);margin-top:.6rem;font-weight:600}
+  .duo-foot2{display:flex;flex-direction:column;gap:.5rem;width:100%}
+  .duo-foot2 .r{display:flex;gap:.5rem}
+  .duo-foot2 .r .btn{flex:1}
+  .duo-foot2 .duo-seen{flex:none;width:100%;min-height:44px;font-size:13px}
   .duo-poster>*{width:100%;height:100%}
   .duo-t{font-family:'Fraunces',serif;font-weight:800;font-size:1.35rem;line-height:1.15;text-align:center;margin-top:1rem}
   .duo-m{color:var(--mut);font-size:13px;text-align:center;margin-top:.3rem;font-weight:600}
@@ -3325,14 +3339,18 @@ function duoRender(){
       <p class="ob-note" style="text-align:center">Non serve nessun account: le tue scelte restano sul tuo telefono.</p>`;
     foot=`<button data-act="duoGuestGo" class="btn btn-p">Iniziamo</button>`;
   }else if(s==='turn'){
-    top=dots(duo.list.map((_,k)=>`<span class="ob-dot ${k<duo.idx?'on':''}"></span>`).join(''))+close;
+    const nl=duo.likes[duo.turn].length;
+    top=dots(duo.list.map((_,k)=>`<span class="ob-dot ${k<duo.idx?'on':''}"></span>`).join(''))
+      +`<span class="duo-cnt" role="status" aria-label="Titoli scelti finora: ${nl}">${ico('heart',16,true)} ${nl} ${nl===1?'scelto':'scelti'}</span>`+close;
     const i=duo.list[duo.idx];
     body=`<p class="duo-who"><b>${esc(duoName(duo.turn))}</b> · ${duo.idx+1} di ${duo.list.length}</p>
-      <div id="duoCard" class="fade"><div class="duo-poster">${art(i)}</div>
+      <div id="duoCard" class="fade"><div class="duo-poster">${art(i)}<span class="duo-tag duo-tag-y">Mi piace</span><span class="duo-tag duo-tag-n">Non mi va</span></div>
       <h2 class="duo-t">${esc(i.title)}</h2><p class="duo-m">${duoMeta(i)}</p><p class="duo-o">${esc(i.overview)}</p>
-      <div class="duo-act"><button data-act="duoSeen" class="btn btn-g">${ico('check',16)} L’ho già visto</button></div></div>`;
-    foot=(duo.idx?`<button data-act="duoUndo" class="btn btn-g" style="flex:0 0 52px" aria-label="Torna indietro">${ico('undo',18)}</button>`:'')
-      +`<button data-act="duoNo" class="btn btn-g">${ico('x',18)} Non mi va</button><button data-act="duoYes" class="btn btn-p">${ico('heart',18,true)} Mi piace</button>`;
+      <p class="duo-hint">Scorri: a destra mi piace, a sinistra non mi va</p></div>`;
+    foot=`<div class="duo-foot2"><div class="r">`
+      +(duo.idx?`<button data-act="duoUndo" class="btn btn-g" style="flex:0 0 52px" aria-label="Torna indietro">${ico('undo',18)}</button>`:'')
+      +`<button data-act="duoNo" class="btn btn-g">${ico('x',18)} Non mi va</button><button data-act="duoYes" class="btn btn-p">${ico('heart',18,true)} Mi piace</button></div>`
+      +`<button data-act="duoSeen" class="btn btn-g duo-seen">${ico('check',16)} L’ho già visto</button></div>`;
   }else if(s==='pass'){
     top=dots('<span class="ob-dot on"></span><span class="ob-dot"></span>')+close;
     body=`<div class="duo-big">${ico('users',38)}</div><h1 class="ob-h" style="text-align:center;margin-top:1.25rem">Passa il telefono</h1>
@@ -3392,9 +3410,19 @@ function duoRender(){
   el.innerHTML=`<div class="ob-top">${top}</div><div class="ob-body">${body}</div><div class="ob-foot">${foot}</div>`;
   const card=$('duoCard');
   if(card){   /* scorrimento col dito: destra = mi piace, sinistra = non mi va */
-    let x0=null;
-    card.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
-    card.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70)duoVote(dx>0)});
+    let x0=null,y0=0;
+    const ty=card.querySelector('.duo-tag-y'),tn=card.querySelector('.duo-tag-n');
+    const reset=()=>{card.style.transition='transform .2s';card.style.transform='';ty.style.opacity=0;tn.style.opacity=0};
+    card.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;card.style.transition='none'},{passive:true});
+    card.addEventListener('touchmove',e=>{
+      if(x0===null)return;
+      const dx=e.touches[0].clientX-x0,dy=e.touches[0].clientY-y0;
+      if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>10){x0=null;reset();return}   /* è uno scorrimento verticale: lascio stare */
+      card.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`;   /* la scheda segue il dito e compare l'etichetta */
+      ty.style.opacity=Math.max(0,Math.min(1,dx/90));tn.style.opacity=Math.max(0,Math.min(1,-dx/90));
+    },{passive:true});
+    card.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>90)duoVote(dx>0);else reset()});
+    card.addEventListener('touchcancel',()=>{x0=null;reset()});
   }
 }
 function duoReadNames(){
