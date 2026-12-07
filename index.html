@@ -119,7 +119,14 @@
   .duo-in{width:100%;min-height:48px;border-radius:1rem;background:var(--s1);border:1px solid var(--line);padding:0 .9rem;color:var(--tx);font-size:16px;font-weight:600}
   .duo-in:focus{outline:2px solid var(--ac);outline-offset:1px}
   .duo-lab{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:1rem 0 .4rem}
-  .chip-duo{border-color:var(--ac);color:var(--ac)}
+  .duo-banner{display:flex;align-items:center;gap:.9rem;width:100%;min-height:68px;padding:.7rem .9rem;border-radius:1.25rem;text-align:left;color:var(--tx);border:1px solid rgba(var(--ac-rgb),.55);background:linear-gradient(100deg,rgba(var(--ac-rgb),.28),rgba(var(--ac-rgb),.08) 70%),var(--s1);box-shadow:0 10px 28px -16px rgba(var(--ac-rgb),.8);transition:transform .15s}
+  .duo-banner:active{transform:scale(.985)}
+  .duo-banner:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+  .duo-banner-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ac);color:#fff;flex-shrink:0}
+  .duo-banner-tx{display:flex;flex-direction:column;flex:1;min-width:0}
+  .duo-banner-tx b{font-family:'Fraunces',serif;font-weight:800;font-size:1.1rem;line-height:1.15}
+  .duo-banner-tx small{font-size:12.5px;color:rgba(245,241,234,.75);font-weight:600;line-height:1.3;margin-top:2px}
+  .duo-banner-go{color:var(--ac);flex-shrink:0}
 </style>
 </head>
 <body class="min-h-screen pb-28">
@@ -155,12 +162,16 @@
         <h2 id="heading" class="display font-extrabold text-2xl mt-0.5">Scopri</h2>
       </div>
       <div class="flex items-center gap-2">
-      <button data-act="duoStart" class="chip chip-duo flex items-center gap-1.5 !bg-[var(--s1)]"><span data-ico="users" data-s="16"></span><span>In due</span></button>
       <button data-act="openFilters" class="chip flex items-center gap-2 !bg-[var(--s1)]">
         <span class="flex items-center gap-1.5"><span data-ico="sliders" data-s="16"></span>Filtri</span><span id="fBadge" class="min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--ac)] text-white text-[10px] grid place-items-center">0</span>
       </button>
       </div>
     </div>
+    <button data-act="duoStart" class="duo-banner" aria-label="Scegliamo insieme: ognuno vota, vince quello che piace a entrambi">
+      <span class="duo-banner-ic" data-ico="users" data-s="26"></span>
+      <span class="duo-banner-tx"><b>Scegliamo insieme</b><small>Ognuno vota, vince quello che piace a entrambi</small></span>
+      <span class="duo-banner-go" data-ico="chevR" data-s="20"></span>
+    </button>
     <div id="moods" class="flex gap-2 overflow-x-auto no-sb -mx-4 px-4"></div>
     <div id="provs" class="flex gap-2 overflow-x-auto no-sb -mx-4 px-4"></div>
   </section>
@@ -254,11 +265,12 @@
 
 <footer class="max-w-6xl mx-auto px-4 pt-2 pb-28 text-center text-[10px] leading-relaxed text-[var(--mut)]">
   Questo prodotto usa le API di TMDB ma non è approvato né certificato da TMDB. Dati sulla disponibilità in streaming forniti da JustWatch.
+  <a href="privacy.html" class="underline">Privacy</a>
 </footer>
 <!-- PRIMO AVVIO / REGIONE E SERVIZI -->
 <div id="onboard" role="dialog" aria-modal="true" aria-label="Configurazione"></div>
 <!-- STASERA IN DUE -->
-<div id="duo" role="dialog" aria-modal="true" aria-label="Stasera in due"></div>
+<div id="duo" role="dialog" aria-modal="true" aria-label="Scegliamo insieme"></div>
 
 <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-full bg-white text-[#0E0D0C] text-xs font-extrabold shadow-2xl"></div>
 
@@ -2594,6 +2606,7 @@ const IC={
   ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
   plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',
   gem:'<path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
+  chevR:'<path d="m9 18 6-6-6-6"/>',
   undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'
 };
 const ico=(n,s=18,fill=false)=>`<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -3304,8 +3317,8 @@ function duoRender(){
     }
   }else{
     top=dots('')+close;
-    body=`<h1 class="ob-h">Stasera in due</h1>
-      <p class="ob-p">Decidete senza litigare. Ognuno segna con un cuore i titoli che gli piacciono: quelli che piacciono a <b>tutti e due</b> sono la vostra serata.</p>
+    body=`<h1 class="ob-h">Scegliamo insieme</h1>
+      <p class="ob-p">Decidete senza litigare. Ognuno segna con un cuore i titoli che gli piacciono: quelli che piacciono a <b>tutti e due</b> sono la vostra serata. Vale per chiunque: coppie, amici, famiglia.</p>
       <div class="ob-grid" style="margin-top:1.25rem">
         <button data-act="duoMode" data-v="same" class="ob-opt ${lk?'':'on'}" aria-pressed="${!lk}"><span>Stesso telefono<small>Si passa di mano</small></span></button>
         <button data-act="duoMode" data-v="link" class="ob-opt ${lk?'on':''}" aria-pressed="${lk}"><span>Due telefoni<small>Mandi un link</small></span></button>
@@ -3347,7 +3360,7 @@ addEventListener('hashchange',()=>{if(/^#duo(res)?=/.test(location.hash))duoEnte
 /* ---------- PRIMO AVVIO: REGIONE, SERVIZI, PROFILO ---------- */
 const REGIONS=[['IT','Italia'],['CH','Svizzera'],['AT','Austria'],['DE','Germania'],['FR','Francia'],['ES','Spagna'],['PT','Portogallo'],['BE','Belgio'],['NL','Paesi Bassi'],['GB','Regno Unito'],['IE','Irlanda'],['US','Stati Uniti'],['CA','Canada'],['AU','Australia'],['BR','Brasile'],['MX','Messico']];
 const regionName=c=>(REGIONS.find(r=>r[0]===c)||[c,c])[1];
-const PROFILE_HINT={io:'Solo tu',coppia:'Stasera in due',famiglia:'Solo titoli adatti ai bambini'};
+const PROFILE_HINT={io:'Solo tu',coppia:'Per due, senza cartoni',famiglia:'Solo titoli adatti ai bambini'};
 const MAX_SERV=6;
 const hueOf=id=>(Number(id)*137)%360;
 const initials=n=>{const w=n.replace(/\+/g,' ').split(/\s+/).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:n.slice(0,2)).toUpperCase()};
