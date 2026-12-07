@@ -94,6 +94,32 @@
   .ob-foot{display:flex;gap:.5rem;padding:.75rem 1.25rem calc(1rem + env(safe-area-inset-bottom));max-width:32rem;width:100%;margin:0 auto}
   .ob-foot .btn{flex:1}
   .btn[disabled]{opacity:.4;pointer-events:none}
+
+  /* ---- Stasera in due ---- */
+  #duo{position:fixed;inset:0;z-index:55;background:var(--bg);display:none;flex-direction:column}
+  #duo.open{display:flex}
+  #duo::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 40% at 50% -5%,rgba(var(--ac-rgb),.28),transparent 70%)}
+  #duo>*{position:relative}
+  #duo .ob-dots{gap:3px}
+  .duo-x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--s1);border:1px solid var(--line);flex-shrink:0}
+  .duo-who{text-align:center;font-size:14px;color:var(--mut);margin-bottom:.8rem}
+  .duo-who b{color:var(--ac);font-weight:800}
+  .duo-poster{width:min(100%,15rem);aspect-ratio:2/3;max-height:44vh;margin:0 auto;border-radius:1.5rem;overflow:hidden;background:var(--s1);border:1px solid var(--line);box-shadow:0 22px 50px -22px rgba(0,0,0,.9);touch-action:pan-y}
+  .duo-poster>*{width:100%;height:100%}
+  .duo-t{font-family:'Fraunces',serif;font-weight:800;font-size:1.35rem;line-height:1.15;text-align:center;margin-top:1rem}
+  .duo-m{color:var(--mut);font-size:13px;text-align:center;margin-top:.3rem;font-weight:600}
+  .duo-o{color:rgba(245,241,234,.72);font-size:13.5px;line-height:1.5;margin-top:.6rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-align:center}
+  .duo-act{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:1rem}
+  .duo-big{display:grid;place-items:center;width:84px;height:84px;margin:1.5rem auto 0;border-radius:50%;background:rgba(var(--ac-rgb),.16);color:var(--ac)}
+  .duo-row{display:flex;gap:.75rem;align-items:center;padding:.5rem;border-radius:1rem;background:var(--s1);border:1px solid var(--line);text-align:left;width:100%;min-height:64px}
+  .duo-row .th{width:44px;aspect-ratio:2/3;border-radius:.6rem;overflow:hidden;flex-shrink:0}
+  .duo-row .th>*{width:100%;height:100%}
+  .duo-row b{display:block;font-size:14px;line-height:1.25}
+  .duo-row small{color:var(--mut);font-size:12px;font-weight:600}
+  .duo-in{width:100%;min-height:48px;border-radius:1rem;background:var(--s1);border:1px solid var(--line);padding:0 .9rem;color:var(--tx);font-size:16px;font-weight:600}
+  .duo-in:focus{outline:2px solid var(--ac);outline-offset:1px}
+  .duo-lab{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:1rem 0 .4rem}
+  .chip-duo{border-color:var(--ac);color:var(--ac)}
 </style>
 </head>
 <body class="min-h-screen pb-28">
@@ -128,9 +154,12 @@
         <p class="text-[11px] font-extrabold uppercase tracking-[.18em] text-[var(--mut)]">Che serata è?</p>
         <h2 id="heading" class="display font-extrabold text-2xl mt-0.5">Scopri</h2>
       </div>
+      <div class="flex items-center gap-2">
+      <button data-act="duoStart" class="chip chip-duo flex items-center gap-1.5 !bg-[var(--s1)]"><span data-ico="users" data-s="16"></span><span>In due</span></button>
       <button data-act="openFilters" class="chip flex items-center gap-2 !bg-[var(--s1)]">
         <span class="flex items-center gap-1.5"><span data-ico="sliders" data-s="16"></span>Filtri</span><span id="fBadge" class="min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--ac)] text-white text-[10px] grid place-items-center">0</span>
       </button>
+      </div>
     </div>
     <div id="moods" class="flex gap-2 overflow-x-auto no-sb -mx-4 px-4"></div>
     <div id="provs" class="flex gap-2 overflow-x-auto no-sb -mx-4 px-4"></div>
@@ -228,6 +257,8 @@
 </footer>
 <!-- PRIMO AVVIO / REGIONE E SERVIZI -->
 <div id="onboard" role="dialog" aria-modal="true" aria-label="Configurazione"></div>
+<!-- STASERA IN DUE -->
+<div id="duo" role="dialog" aria-modal="true" aria-label="Stasera in due"></div>
 
 <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-full bg-white text-[#0E0D0C] text-xs font-extrabold shadow-2xl"></div>
 
@@ -2562,7 +2593,8 @@ const IC={
   pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
   ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
   plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',
-  gem:'<path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>'
+  gem:'<path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
+  undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'
 };
 const ico=(n,s=18,fill=false)=>`<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const PROVIDERS={
@@ -3039,6 +3071,24 @@ document.addEventListener('click',e=>{
     case'obBack':ob.step--;renderOnboard();break;
     case'obCancel':closeOnboard();break;
     case'obNext':obNext();break;
+    case'duoStart':duoOpen();break;
+    case'duoClose':duoClose();break;
+    case'duoN':duoReadNames();duo.n=Number(v);duoRender();break;
+    case'duoMode':duoReadNames();duo.mode=v;duoRender();break;
+    case'duoBegin':duoBegin();break;
+    case'duoGuestGo':duo.turn=1;duo.idx=0;duo.step='turn';duoRender();break;
+    case'duoShare':duoShareText((duo.names[0]||'Un amico')+' ti invita a scegliere cosa guardare stasera: segna i titoli che ti piacciono e vediamo quali coincidono!',duo.link);break;
+    case'duoCopyLink':duoCopy(duo.link);break;
+    case'duoSend':duoSendResult();break;
+    case'duoYes':duoVote(true);break;
+    case'duoNo':duoVote(false);break;
+    case'duoUndo':duoUndo();break;
+    case'duoGo':duo.turn=1;duo.idx=0;duo.step='turn';duoRender();break;
+    case'duoPick':duo.pick=id;duoRender();break;
+    case'duoList':duo.pick=null;duoRender();break;
+    case'duoRandom':{const m=duoMatches();duo.pick=m[Math.floor(Math.random()*m.length)].key;duoRender();break}
+    case'duoAgain':duoDeal();duoRender();break;
+    case'duoSave':{const w=duo.list.find(i=>i.key===id);if(w)S.found[w.key]=S.found[w.key]||w;toggle('watchlist',id);duoRender();break}
     case'shareTab':shareTab(v);break;
     case'copyUrl':copyUrl();break;
     case'openSearch':open('search');if(!$('qres').innerHTML)doSearch('');setTimeout(()=>$('q').focus(),150);break;
@@ -3087,6 +3137,212 @@ $('importFile').addEventListener('change',e=>{
   r.readAsText(f);e.target.value='';
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+
+/* ---------- STASERA IN DUE ----------
+   Due modi. "same": un solo telefono passato di mano. "link": chi organizza sceglie i suoi cuori
+   e manda un link; l'invitato vede gli stessi titoli, sceglie e scopre subito quelli in comune,
+   poi rimanda il risultato con un altro link. Nessun server: tutto sta nel link. */
+const duo={step:'intro',mode:'same',role:'host',host:'',n:10,names:['',''],list:[],idx:0,turn:0,likes:[[],[]],pick:null,used:[],link:''};
+try{const nm=JSON.parse(localStorage.getItem('pp_duo_names')||'null');if(Array.isArray(nm))duo.names=[String(nm[0]||'').slice(0,20),String(nm[1]||'').slice(0,20)]}catch(_){}
+const duoHost=()=>duo.host||'Un amico';
+const duoName=t=>{
+  if(duo.mode==='link')return t===0&&duo.role==='guest'?duoHost():'Tu';
+  return (duo.names[t]||'').trim()||('Persona '+(t+1));
+};
+const duoMeta=i=>`★ ${i.rating} · ${i.year} · ${i.media_type==='tv'?'Serie TV':'Film'}${gname(i)?' · '+esc(gname(i)):''}`;
+const duoBase=()=>location.origin+location.pathname;
+const duoKey=k=>k.startsWith('movie-')?'m'+k.slice(6):'t'+k.slice(3);
+const duoUnkey=s=>(s[0]==='m'?'movie-':'tv-')+s.slice(1);
+const duoPack=(name,keys,mask)=>encodeURIComponent(['1',String(name||'').replace(/~/g,' '),keys.map(duoKey).join(','),mask||''].join('~'));
+function duoParse(h){
+  try{
+    const raw=decodeURIComponent(h.slice(h.indexOf('=')+1));
+    const [v,name,keys,mask]=raw.split('~');
+    if(v!=='1')return null;
+    return {name:(name||'').slice(0,20),keys:(keys||'').split(',').filter(s=>/^[mt]\d{1,9}$/.test(s)).slice(0,20).map(duoUnkey),mask:mask||''};
+  }catch(_){return null}
+}
+function duoOpen(){
+  if(unseen().length<4){toast('Troppi pochi titoli: allarga i filtri o i servizi');return}
+  closeAll();
+  Object.assign(duo,{step:'intro',mode:'same',role:'host',host:'',list:[],idx:0,turn:0,likes:[[],[]],pick:null,used:[],link:''});
+  $('duo').classList.add('open');duoRender();
+}
+const duoClose=()=>$('duo').classList.remove('open');
+function duoDeal(){
+  let c=unseen().filter(i=>!duo.used.includes(i.key));
+  if(c.length<Math.min(duo.n,4)){duo.used=[];c=unseen()}
+  c=c.sort((a,b)=>b.rating-a.rating).slice(0,Math.max(duo.n*3,30)).sort(()=>Math.random()-.5);
+  duo.list=c.slice(0,duo.n);
+  duo.used.push(...duo.list.map(i=>i.key));
+  Object.assign(duo,{idx:0,turn:0,likes:[[],[]],pick:null,step:'turn'});
+}
+function duoVote(like){
+  if(duo.step!=='turn')return;
+  if(like)duo.likes[duo.turn].push(duo.list[duo.idx].key);
+  duo.idx++;
+  if(duo.idx>=duo.list.length){
+    if(duo.turn===1)duo.step='result';
+    else if(duo.mode==='link'){
+      duo.link=duoBase()+'#duo='+duoPack(duo.names[0],duo.list.map(i=>i.key),duo.list.map(i=>duo.likes[0].includes(i.key)?'1':'0').join(''));
+      duo.step='invite';
+    }else duo.step='pass';
+  }
+  duoRender();
+}
+function duoUndo(){
+  if(duo.step!=='turn'||!duo.idx)return;
+  duo.idx--;const k=duo.list[duo.idx].key;
+  duo.likes[duo.turn]=duo.likes[duo.turn].filter(x=>x!==k);duoRender();
+}
+const duoMatches=()=>duo.list.filter(i=>duo.likes[0].includes(i.key)&&duo.likes[1].includes(i.key));
+async function duoShareText(text,url){
+  if(navigator.share){try{await navigator.share({title:'CheSiGuarda',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  duoCopy(text+' '+url);
+}
+function duoCopy(s){
+  if(navigator.clipboard)navigator.clipboard.writeText(s).then(()=>toast('Copiato: ora incollalo in un messaggio'),()=>toast('Tieni premuto sul link per copiarlo'));
+  else toast('Tieni premuto sul link per copiarlo');
+}
+function duoSendResult(){
+  const m=duoMatches(),w=duo.pick?[duo.list.find(i=>i.key===duo.pick)]:m;
+  if(!w.length)return duoShareText('Stavolta nessun titolo in comune: riproviamo con altri?',duoBase());
+  duoShareText('Abbiamo scelto: '+w.map(i=>i.title).join(', ')+'!',duoBase()+'#duores='+duoPack('',w.map(i=>i.key),''));
+}
+async function duoLoadItems(keys){
+  return Promise.all(keys.map(async k=>{
+    const have=byId(k);if(have)return have;
+    const [t,id]=k.split('-');
+    try{
+      const x=await tmdb(`/${t}/${id}`);
+      x.genre_ids=(x.genres||[]).map(g=>g.id);
+      const it=mkItem(t,x);
+      it.runtime=t==='movie'?(x.runtime||null):((x.episode_run_time||[])[0]||null);
+      return it;
+    }catch(_){return DEMO.find(d=>d.key===k)||null}
+  }));
+}
+/* apertura da link: #duo= (invito) oppure #duores= (risultato rimandato) */
+async function duoEnterFromHash(){
+  const h=location.hash,isInv=h.startsWith('#duo='),isRes=h.startsWith('#duores=');
+  if(!isInv&&!isRes)return;
+  const p=duoParse(h);history.replaceState(null,'',location.pathname+location.search);
+  if(!p||!p.keys.length)return;
+  Object.assign(duo,{mode:'link',role:isInv?'guest':'viewer',host:p.name,list:[],idx:0,turn:1,likes:[[],[]],pick:null,step:'loading',link:''});
+  closeAll();$('duo').classList.add('open');duoRender();
+  const items=await duoLoadItems(p.keys);
+  const list=[],mask=[];
+  items.forEach((it,n)=>{if(it){list.push(it);mask.push(p.mask[n]==='1')}});
+  if(list.length<(isInv?2:1)){duo.step='error';duoRender();return}
+  duo.list=list;
+  if(isInv){duo.likes[0]=list.filter((_,n)=>mask[n]).map(i=>i.key);duo.step='guestIntro'}
+  else{duo.likes=[list.map(i=>i.key),list.map(i=>i.key)];duo.step='result'}
+  duoRender();
+}
+function duoRender(){
+  const el=$('duo'),s=duo.step,isG=duo.role==='guest',isV=duo.role==='viewer',lk=duo.mode==='link';
+  let top='',body='',foot='';
+  const close=`<button data-act="duoClose" class="duo-x" aria-label="Chiudi">${ico('x',18)}</button>`;
+  const dots=n=>`<div class="ob-dots">${n}</div>`;
+  if(s==='loading'){
+    top=dots('')+close;
+    body=`<div class="duo-big">${ico('users',38)}</div><h1 class="ob-h" style="text-align:center;margin-top:1.25rem">Preparo i titoli…</h1><p class="ob-p animate-pulse" style="text-align:center">Un attimo, li sto caricando.</p>`;
+  }else if(s==='error'){
+    top=dots('')+close;
+    body=`<div class="duo-big">${ico('ban',38)}</div><h1 class="ob-h" style="text-align:center;margin-top:1.25rem">Non riesco a caricare i titoli</h1><p class="ob-p" style="text-align:center">Controlla la connessione e riapri il link ricevuto.</p>`;
+    foot=`<button data-act="duoClose" class="btn btn-p">Chiudi</button>`;
+  }else if(s==='guestIntro'){
+    top=dots('')+close;
+    body=`<div class="duo-big">${ico('heart',38,true)}</div><h1 class="ob-h" style="text-align:center;margin-top:1.25rem">${duo.host?esc(duo.host)+' ti ha invitato':'Sei stato invitato'}</h1>
+      <p class="ob-p" style="text-align:center">Ha scelto ${duo.list.length} titoli da guardare insieme. Segna con un cuore quelli che piacciono a te: se ne piace qualcuno a tutti e due, ecco cosa guardare stasera.</p>
+      <p class="ob-note" style="text-align:center">Non serve nessun account: le tue scelte restano sul tuo telefono.</p>`;
+    foot=`<button data-act="duoGuestGo" class="btn btn-p">Iniziamo</button>`;
+  }else if(s==='turn'){
+    top=dots(duo.list.map((_,k)=>`<span class="ob-dot ${k<duo.idx?'on':''}"></span>`).join(''))+close;
+    const i=duo.list[duo.idx];
+    body=`<p class="duo-who"><b>${esc(duoName(duo.turn))}</b> · ${duo.idx+1} di ${duo.list.length}</p>
+      <div id="duoCard" class="fade"><div class="duo-poster">${art(i)}</div>
+      <h2 class="duo-t">${esc(i.title)}</h2><p class="duo-m">${duoMeta(i)}</p><p class="duo-o">${esc(i.overview)}</p></div>`;
+    foot=(duo.idx?`<button data-act="duoUndo" class="btn btn-g" style="flex:0 0 52px" aria-label="Torna indietro">${ico('undo',18)}</button>`:'')
+      +`<button data-act="duoNo" class="btn btn-g">${ico('x',18)} Non mi va</button><button data-act="duoYes" class="btn btn-p">${ico('heart',18,true)} Mi piace</button>`;
+  }else if(s==='pass'){
+    top=dots('<span class="ob-dot on"></span><span class="ob-dot"></span>')+close;
+    body=`<div class="duo-big">${ico('users',38)}</div><h1 class="ob-h" style="text-align:center;margin-top:1.25rem">Passa il telefono</h1>
+      <p class="ob-p" style="text-align:center">Ora tocca a <b>${esc(duoName(1))}</b>. Le scelte di ${esc(duoName(0))} restano nascoste fino alla fine.</p>`;
+    foot=`<button data-act="duoGo" class="btn btn-p">Sono ${esc(duoName(1))}, iniziamo</button>`;
+  }else if(s==='invite'){
+    top=dots('<span class="ob-dot on"></span><span class="ob-dot"></span>')+close;
+    body=`<div class="duo-big">${ico('users',38)}</div><h1 class="ob-h" style="text-align:center;margin-top:1.25rem">Ora invia il link</h1>
+      <p class="ob-p" style="text-align:center">Mandalo a chi vuoi: vedrà gli stessi ${duo.list.length} titoli, sceglierà i suoi preferiti e scoprirà subito quali piacciono a entrambi. Poi ti rimanda il risultato.</p>
+      <input class="duo-in" readonly value="${esc(duo.link)}" onfocus="this.select()" aria-label="Link da inviare" style="margin-top:1rem;font-size:13px">
+      <p class="ob-note">Le tue scelte restano nascoste: nel link sono codificate, chi lo riceve non le vede.</p>`;
+    foot=`<button data-act="duoCopyLink" class="btn btn-g">Copia link</button><button data-act="duoShare" class="btn btn-p">Condividi</button>`;
+  }else if(s==='result'){
+    const m=duoMatches(),w=duo.pick?duo.list.find(i=>i.key===duo.pick):(m.length===1?m[0]:null);
+    const send=isG?`<button data-act="duoSend" class="btn btn-p">Invia a ${esc(duo.host||'chi ti ha invitato')}</button>`:'';
+    top=dots('<span class="ob-dot on"></span><span class="ob-dot on"></span>')+close;
+    const promo=isG||isV?`<p class="ob-note" style="text-align:center">Ti piace? CheSiGuarda è gratuita e senza account: scegli i tuoi servizi e trovi altri titoli.</p>`:'';
+    if(w){
+      const sv=has(U().watchlist,w);
+      body=`<p class="duo-who"><b>${m.length===1||isV?'Piace a entrambi':'Ha deciso la sorte'}</b></p>
+        <div class="duo-poster">${art(w)}</div><h2 class="duo-t">${esc(w.title)}</h2><p class="duo-m">${duoMeta(w)}</p><p class="duo-o">${esc(w.overview)}</p>
+        <div class="duo-act">${watchBtns(w,{max:3})}<button data-act="duoSave" data-id="${w.key}" class="btn btn-g ${sv?'on':''}">${ico('bookmark',16,sv)} ${sv?'Salvato':'Salva'}</button></div>${promo}`;
+      const back=duo.pick&&m.length>1?`<button data-act="duoList" class="btn btn-g">Torna all’elenco</button>`:'';
+      foot=isV?back+`<button data-act="duoClose" class="btn btn-p">Fatto</button>`
+        :isG?back+`<button data-act="duoClose" class="btn btn-g">Fatto</button>${send}`
+        :(back||`<button data-act="duoAgain" class="btn btn-g">Nuovo giro</button>`)+`<button data-act="duoClose" class="btn btn-p">Fatto</button>`;
+    }else if(m.length){
+      body=`<h1 class="ob-h">${m.length} titoli piacciono a entrambi</h1><p class="ob-p">Scegliete uno dall’elenco, oppure lasciate decidere alla sorte.</p>
+        <div class="ob-list">${m.map(i=>`<button data-act="duoPick" data-id="${i.key}" class="duo-row"><span class="th">${art(i)}</span><span><b>${esc(i.title)}</b><small>${duoMeta(i)}</small></span></button>`).join('')}</div>${promo}`;
+      foot=(lk?'':`<button data-act="duoAgain" class="btn btn-g">Nuovo giro</button>`)+`<button data-act="duoRandom" class="btn btn-p">${ico('shuffle',16)} Decide la sorte</button>`;
+    }else{
+      const msg=isG?`${esc(duoHost())} ne ha scelti ${duo.likes[0].length}, tu ${duo.likes[1].length}. Capita: riprovate con altri titoli.`
+        :`Capita! ${esc(duoName(0))} ha scelto ${duo.likes[0].length} titoli, ${esc(duoName(1))} ${duo.likes[1].length}. Provate con altre proposte.`;
+      body=`<div class="duo-big">${ico('compass',38)}</div><h1 class="ob-h" style="text-align:center;margin-top:1.25rem">Nessun titolo in comune</h1><p class="ob-p" style="text-align:center">${msg}</p>${promo}`;
+      foot=isG?`<button data-act="duoClose" class="btn btn-g">Fatto</button>${send}`
+        :`<button data-act="duoClose" class="btn btn-g">Chiudi</button><button data-act="duoAgain" class="btn btn-p">Nuovo giro</button>`;
+    }
+  }else{
+    top=dots('')+close;
+    body=`<h1 class="ob-h">Stasera in due</h1>
+      <p class="ob-p">Decidete senza litigare. Ognuno segna con un cuore i titoli che gli piacciono: quelli che piacciono a <b>tutti e due</b> sono la vostra serata.</p>
+      <div class="ob-grid" style="margin-top:1.25rem">
+        <button data-act="duoMode" data-v="same" class="ob-opt ${lk?'':'on'}" aria-pressed="${!lk}"><span>Stesso telefono<small>Si passa di mano</small></span></button>
+        <button data-act="duoMode" data-v="link" class="ob-opt ${lk?'on':''}" aria-pressed="${lk}"><span>Due telefoni<small>Mandi un link</small></span></button>
+      </div>
+      ${lk?`<label class="duo-lab" for="duoN0">Il tuo nome (lo vedrà chi riceve il link)</label><input id="duoN0" class="duo-in" maxlength="20" placeholder="Facoltativo" value="${esc(duo.names[0])}" autocomplete="off">`
+        :`<label class="duo-lab" for="duoN0">Primo giocatore</label><input id="duoN0" class="duo-in" maxlength="20" placeholder="Persona 1" value="${esc(duo.names[0])}" autocomplete="off">
+          <label class="duo-lab" for="duoN1">Secondo giocatore</label><input id="duoN1" class="duo-in" maxlength="20" placeholder="Persona 2" value="${esc(duo.names[1])}" autocomplete="off">`}
+      <span class="duo-lab">Quanti titoli</span>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem">${[6,10,15].map(n=>`<button data-act="duoN" data-v="${n}" class="ob-opt ${duo.n===n?'on':''}" style="justify-content:center" aria-pressed="${duo.n===n}">${n}</button>`).join('')}</div>
+      <p class="ob-note">${lk?'Scegli i tuoi cuori, poi invii il link: l’altra persona vede gli stessi titoli dal suo telefono e non ha bisogno di nessun account.'
+        :'Si passa il telefono da uno all’altro: nessuno vede le scelte dell’altro.'} I titoli arrivano dai filtri e dai servizi attivi nella schermata principale.</p>`;
+    foot=`<button data-act="duoBegin" class="btn btn-p">Inizia</button>`;
+  }
+  el.innerHTML=`<div class="ob-top">${top}</div><div class="ob-body">${body}</div><div class="ob-foot">${foot}</div>`;
+  const card=$('duoCard');
+  if(card){   /* scorrimento col dito: destra = mi piace, sinistra = non mi va */
+    let x0=null;
+    card.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+    card.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70)duoVote(dx>0)});
+  }
+}
+function duoReadNames(){
+  const a=$('duoN0'),b=$('duoN1');
+  if(a)duo.names[0]=a.value.trim();
+  if(b)duo.names[1]=b.value.trim();
+}
+function duoBegin(){
+  duoReadNames();
+  localStorage.setItem('pp_duo_names',JSON.stringify(duo.names));
+  duoDeal();duoRender();
+}
+document.addEventListener('keydown',e=>{
+  if(!$('duo').classList.contains('open'))return;
+  if(e.key==='Escape')duoClose();
+  else if(duo.step==='turn'&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))duoVote(e.key==='ArrowRight');
+});
+addEventListener('hashchange',()=>{if(/^#duo(res)?=/.test(location.hash))duoEnterFromHash()});
 
 /* ---------- PRIMO AVVIO: REGIONE, SERVIZI, PROFILO ---------- */
 const REGIONS=[['IT','Italia'],['CH','Svizzera'],['AT','Austria'],['DE','Germania'],['FR','Francia'],['ES','Spagna'],['PT','Portogallo'],['BE','Belgio'],['NL','Paesi Bassi'],['GB','Regno Unito'],['IE','Irlanda'],['US','Stati Uniti'],['CA','Canada'],['AU','Australia'],['BR','Brasile'],['MX','Messico']];
@@ -3173,6 +3429,7 @@ addEventListener('scroll',()=>$('toTop').classList.toggle('show',scrollY>500),{p
 document.querySelectorAll('[data-ico]').forEach(e=>{e.innerHTML=ico(e.dataset.ico,Number(e.dataset.s)||18)});   /* icone dei pulsanti fissi */
 if(localStorage.getItem('pp_onboarded')!=='1'&&!localStorage.getItem('pp_providers')){render();openOnboard(false)}   /* primo avvio: prima la configurazione, poi il catalogo */
 else{render();loadCatalog()}
+duoEnterFromHash();   /* se l'app è stata aperta da un link di "Stasera in due" */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
