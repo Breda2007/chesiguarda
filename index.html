@@ -211,6 +211,9 @@
     <div class="flex items-end justify-between gap-3">
       <h2 id="heading" class="display font-extrabold text-2xl">Scopri</h2>
       <div class="flex items-center gap-2">
+      <button data-act="pickMe" class="chip flex items-center gap-2 !bg-[var(--s1)]" aria-label="Scegli per me: un titolo a caso">
+        <span class="flex items-center gap-1.5"><span data-ico="shuffle" data-s="16"></span>Scegli per me</span>
+      </button>
       <button data-act="openFilters" class="chip flex items-center gap-2 !bg-[var(--s1)]">
         <span class="flex items-center gap-1.5"><span data-ico="sliders" data-s="16"></span>Filtri</span><span id="fBadge" class="min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--ac)] text-white text-[10px] grid place-items-center">0</span>
       </button>
@@ -3199,6 +3202,8 @@ document.addEventListener('click',e=>{
     case'seenHero':toggle('watched',id);pickHero();render();break;
     case'discard':discard(id);break;
     case'shuffle':pickHero();render();break;
+    case'pickMe':{const c=unseen();if(!c.length){toast('Nessun titolo da proporre: allarga i filtri o i servizi');break}
+      const p=c[Math.floor(Math.random()*c.length)];S.heroId=p.key;render();openDetail(p.key);break}
     case'ideas':shuffle3();render();$('podium').scrollIntoView({behavior:'smooth',block:'center'});break;
     case'closeIdeas':S.podium=[];render();break;
     case'reroll':{const used=S.podium.map(p=>p.key),c=unseen().filter(i=>!used.includes(i.key));if(c.length){S.podium[+el.dataset.n]=c[Math.floor(Math.random()*c.length)];render()}break}
