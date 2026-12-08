@@ -278,6 +278,10 @@
       <div><p class="font-bold text-xs">Come funziona</p><p class="text-[11px] text-[var(--mut)]">Le tre cose da sapere</p></div>
       <button data-act="guideOpen" class="btn btn-g !py-1.5 !px-3 !text-xs">Rivedi</button>
     </div>
+    <div class="flex items-center justify-between gap-4 p-3 rounded-2xl bg-[var(--s2)]">
+      <div><p class="font-bold text-xs">Conteggio anonimo</p><p class="text-[11px] text-[var(--mut)]">Un segnale al giorno, senza dati personali</p></div>
+      <button id="tgStats" data-act="tgStats" class="toggle" aria-label="Conteggio anonimo degli utilizzi"></button>
+    </div>
     <div class="h-px bg-white/5"></div>
     <details class="space-y-2">
       <summary class="flex items-center justify-between gap-3 cursor-pointer" style="min-height:44px"><span class="font-bold text-sm">Avanzate · chiave TMDB personale</span><span id="apiState" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full"></span></summary>
@@ -2892,7 +2896,7 @@ function render(){
   $('heading').textContent={discover:'Scopri',watchlist:'I tuoi salvati',watched:'Già visti'}[S.tab];
   $('moods').classList.toggle('hidden',S.tab!=='discover');
   $('provs').classList.toggle('hidden',S.tab!=='discover');
-  $('tgHorror').classList.toggle('on',S.antiHorror);$('tgSeen').classList.toggle('on',S.hideSeen);
+  $('tgHorror').classList.toggle('on',S.antiHorror);$('tgSeen').classList.toggle('on',S.hideSeen);$('tgStats').classList.toggle('on',localStorage.getItem('pp_stats')!=='0');
   $('discardedCount').textContent=u.discarded.length;
   $('discardedBox').classList.toggle('hidden',!u.discarded.length);
   $('discardedBox').classList.toggle('flex',u.discarded.length>0);
@@ -3213,6 +3217,7 @@ document.addEventListener('click',e=>{
     case'openSettings':shareTab();$('apiKey').value='';$('apiKey').placeholder=S.key?'Chiave personale salvata su questo dispositivo — incollane una nuova per cambiarla':'Chiave API personale (facoltativa)…';open('settings');break;
     case'tgHorror':S.antiHorror=!S.antiHorror;save();loadCatalog();break;
     case'tgSeen':S.hideSeen=!S.hideSeen;save();render();break;
+    case'tgStats':{const off=localStorage.getItem('pp_stats')!=='0';localStorage.setItem('pp_stats',off?'0':'1');if(off){localStorage.removeItem('pp_vid');localStorage.removeItem('pp_ping')}render();toast(off?'Conteggio anonimo spento':'Conteggio anonimo attivo');break}
     case'restoreDiscarded':U().discarded=[];save();pickHero();render();toast('Titoli scartati ripristinati');break;
     case'saveKey':{const k=$('apiKey').value.trim();if(!k){closeAll();break}
       S.key=k;S.apiKey=true;save();closeAll();loadCatalog();toast('Chiave salvata su questo dispositivo');break}
@@ -3599,6 +3604,25 @@ else{render();loadCatalog()}
 duoEnterFromHash();   /* se l'app è stata aperta da un link di "Scegliamo insieme" */
 titleEnterFromHash();   /* o da un link a un singolo titolo */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* Conteggio anonimo: al massimo un segnale al giorno per dispositivo, con un codice casuale che cambia ogni mese.
+   Niente nome, niente titoli, niente profili. Non parte in locale né con una chiave TMDB personale; si spegne in Impostazioni. */
+function statsPing(){
+  try{
+    if(localStorage.getItem('pp_stats')==='0'||!WORKER_URL||localStorage.getItem('pp_api_key'))return;
+    const h=location.hostname;
+    if(!/^https?:$/.test(location.protocol)||h==='localhost'||h==='127.0.0.1'||h==='[::1]'||/\.(localhost|test)$/.test(h))return;
+    const day=new Date().toISOString().slice(0,10),mon=day.slice(0,7);
+    if(localStorage.getItem('pp_ping')===day)return;
+    let v=null;try{v=JSON.parse(localStorage.getItem('pp_vid')||'null')}catch(e){}
+    if(!v||v.m!==mon||!/^[a-f0-9]{16}$/.test(v.id||'')){
+      v={m:mon,id:Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('')};
+      localStorage.setItem('pp_vid',JSON.stringify(v));
+    }
+    localStorage.setItem('pp_ping',day);
+    fetch(WORKER_URL.replace(/\/+$/,'')+'/ping?v='+v.id,{keepalive:true}).catch(()=>{});
+  }catch(e){}
+}
+setTimeout(statsPing,4000);
 </script>
 </body>
 </html>
