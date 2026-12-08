@@ -3184,6 +3184,7 @@ document.addEventListener('click',e=>{
     case'duoList':duo.pick=null;duoRender();break;
     case'duoRandom':{const m=duoMatches();duo.pick=m[Math.floor(Math.random()*m.length)].key;duoRender();break}
     case'duoAgain':duo.role='host';duoDeal();duoRender();break;
+    case'duoFilters':duoClose();renderFilters();open('filters');break;
     case'duoSave':{const w=duo.list.find(i=>i.key===id);if(w)S.found[w.key]=S.found[w.key]||w;toggle('watchlist',id);duoRender();break}
     case'shareTab':shareTab(v);break;
     case'copyUrl':copyUrl();break;
@@ -3439,9 +3440,11 @@ function duoRender(){
         <div class="ob-list">${m.map(i=>`<button data-act="duoPick" data-id="${i.key}" class="duo-row"><span class="th">${art(i)}</span><span><b>${esc(i.title)}</b><small>${duoMeta(i)}</small></span></button>`).join('')}</div>${promo}`;
       foot=(lk?'':`<button data-act="duoAgain" class="btn btn-g">Nuovo giro</button>`)+`<button data-act="duoRandom" class="btn btn-p">${ico('shuffle',16)} Decide la sorte</button>`;
     }else{
+      const pl=n=>n===1?'1 titolo':n+' titoli';
       const msg=isG?`${esc(duoHost())} ne ha scelti ${duo.likes[0].length}, tu ${duo.likes[1].length}. Capita: riprovate con altri titoli.`
-        :`Capita! ${esc(duoName(0))} ha scelto ${duo.likes[0].length} titoli, ${esc(duoName(1))} ${duo.likes[1].length}. Nuovo giro con altre proposte?`;
-      body=`<div class="duo-big">${ico('compass',38)}</div><h1 class="ob-h" style="text-align:center;margin-top:1.25rem">Nessun titolo in comune</h1><p class="ob-p" style="text-align:center">${msg}</p>${promo}`;
+        :`Capita! ${esc(duoName(0))} ha scelto ${pl(duo.likes[0].length)}, ${esc(duoName(1))} ${duo.likes[1].length}. Nuovo giro con altre proposte?`;
+      body=`<div class="duo-big">${ico('compass',38)}</div><h1 class="ob-h" style="text-align:center;margin-top:1.25rem">Nessun titolo in comune</h1><p class="ob-p" style="text-align:center">${msg}</p>
+        ${isG?'':`<p class="ob-p" style="text-align:center">Per cambiare aria, scegliete un altro genere o un altro umore.</p><div style="display:flex;justify-content:center;margin-top:.75rem"><button data-act="duoFilters" class="btn btn-g">Cambia genere o filtri</button></div>`}${promo}`;
       foot=isG?`<button data-act="duoClose" class="btn btn-g">Fatto</button>${send}`
         :`<button data-act="duoClose" class="btn btn-g">Chiudi</button><button data-act="duoAgain" class="btn btn-p">Nuovo giro</button>`;
     }
