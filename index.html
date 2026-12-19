@@ -2681,7 +2681,8 @@ const PROVIDERS={
   prime:{n:'Prime Video',ab:'P',c:'#00A8E1',tmdb:'9|119',url:t=>`https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${enc(t)}`},
   netflix:{n:'Netflix',ab:'N',c:'#E50914',tmdb:'8',url:t=>`https://www.netflix.com/search?q=${enc(t)}`},
   disney:{n:'Disney+',ab:'D+',c:'#1B4DE4',tmdb:'337',url:t=>`https://www.disneyplus.com/search?q=${enc(t)}`},
-  apple:{n:'Apple TV+',ab:'A',c:'#6E6E73',tmdb:'350',url:t=>`https://tv.apple.com/search?term=${enc(t)}`}
+  apple:{n:'Apple TV+',ab:'A',c:'#6E6E73',tmdb:'350',url:t=>`https://tv.apple.com/search?term=${enc(t)}`},
+  hbo:{n:'HBO Max',ab:'HBO',c:'#002BE7',tmdb:'1899',url:t=>`https://play.max.com/search?q=${enc(t)}`}
 };
 
 /* ---------- DATI ---------- */
@@ -2787,7 +2788,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden'
 
 function art(i,{backdrop=false,cls=''}={}){
   const src=backdrop?(i.backdrop||i.poster):i.poster;
-  if(src)return `<img src="${esc(src)}" alt="${esc(i.title)}" loading="lazy" class="${cls} w-full h-full object-cover"/>`;
+  if(src)return `<img src="${esc(src)}" alt="${esc(i.title)}" ${backdrop?'fetchpriority="high"':'loading="lazy"'} class="${cls} w-full h-full object-cover"/>`;
   const h=(i.id*47)%360;
   return `<div class="${cls} w-full h-full grid place-items-center p-4 text-center" style="background:linear-gradient(145deg,hsl(${h} 45% 24%),hsl(${(h+50)%360} 50% 11%))"><span class="display font-extrabold text-white/90 leading-tight ${backdrop?'text-5xl':'text-lg'}">${esc(i.title)}</span></div>`;
 }
@@ -2846,7 +2847,7 @@ async function loadCatalog(){
   if(tok!==loadCatalog.n)return;
   S.items=items;
   $('loading').classList.add('hidden');
-  pickHero();render();
+  pickHero(true);render();
 }
 
 function pool({tab=S.tab}={}){
@@ -2868,7 +2869,17 @@ function pool({tab=S.tab}={}){
   });
 }
 const unseen=()=>pool({tab:'discover'}).filter(i=>!has(U().watched,i));
-function pickHero(){
+/* "Consiglio del giorno": stesso titolo per tutto il giorno (e per profilo), finché catalogo e filtri non cambiano */
+const daySeed=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function hashStr(t){let h=5381;for(let n=0;n<t.length;n++)h=((h<<5)+h+t.charCodeAt(n))>>>0;return h}
+function pickHero(daily=false){
+  if(daily){
+    const c=[...unseen()].sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0);
+    S.heroDaily=c.length>0;
+    S.heroId=c.length?c[hashStr(daySeed()+'|'+S.profile)%c.length].key:null;
+    return;
+  }
+  S.heroDaily=false;
   const c=unseen().filter(i=>i.key!==S.heroId),p=c.length?c:unseen();
   S.heroId=p.length?p[Math.floor(Math.random()*p.length)].key:null;
 }
@@ -2937,7 +2948,10 @@ function renderHero(){
     <div class="absolute inset-0 fade">${art(i,{backdrop:true,cls:'scale-110 '+(i.backdrop?'':'blur-0')})}</div>
     <div class="absolute inset-0 bg-gradient-to-t from-[#0E0D0C] via-[#0E0D0C]/70 to-[#0E0D0C]/10 sm:bg-gradient-to-r sm:from-[#0E0D0C] sm:via-[#0E0D0C]/70 sm:to-transparent"></div>
     <div class="hero-in relative h-full flex flex-col justify-end sm:max-w-[65%] fade">
-      <span class="text-[11px] font-extrabold uppercase tracking-[.18em] text-[var(--ac)]">Stasera ${S.profile==='io'?'per te':S.profile==='coppia'?'per voi due':'per tutti'}</span>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[11px] font-extrabold uppercase tracking-[.18em] text-[var(--ac)]">${S.heroDaily?'Consiglio del giorno':'Stasera '+(S.profile==='io'?'per te':S.profile==='coppia'?'per voi due':'per tutti')}</span>
+        ${saved?'<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/15 text-emerald-400">Già nei tuoi salvati</span>':''}
+      </div>
       <h1 data-act="open" data-id="${i.key}" class="display font-extrabold cursor-pointer">${esc(i.title)}</h1>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-white/70">
         <span class="px-2 py-0.5 rounded-md bg-amber-400/15 text-amber-300">★ ${i.rating}</span>
@@ -2981,7 +2995,7 @@ function renderGrid(){
   $('empty').classList.toggle('hidden',items.length>0&&!err);
   $('empty').innerHTML=err
     ?`<p class="display font-bold text-lg">Non riesco a caricare i titoli</p><p class="text-sm text-[var(--mut)] mt-1 px-6">Controlla la connessione e riprova.</p><button data-act="retry" class="btn btn-p mt-5">Riprova</button>`
-    :`<p class="display font-bold text-lg">Niente da mostrare</p><p class="text-sm text-[var(--mut)] mt-1">Prova un altro mood o allarga i filtri.</p>`;
+    :`<p class="display font-bold text-lg">Niente da mostrare</p><p class="text-sm text-[var(--mut)] mt-1">Prova un altro mood o allarga i filtri.</p>${S.tab==='discover'?`<button data-act="resetAndLoad" class="btn btn-g mt-5">Azzera filtri</button>`:''}`;
   $('grid').innerHTML=items.map(i=>{
     const sv=has(u.watchlist,i),sn=has(u.watched,i);
     return `<article class="card group">
@@ -3036,12 +3050,36 @@ function renderDetail(){
         <a href="${tmdbWatch(i)}" target="_blank" rel="noopener" class="btn btn-g flex-1">${ico('pin',16)} Dove guardarlo (tutti i servizi)</a>
         <button data-act="discard" data-id="${i.key}" class="btn btn-g !px-4" aria-label="Scarta">${ico('ban',18)}</button>
       </div>
+      <div id="simBox" class="hidden space-y-2 pt-2">
+        <p class="text-[11px] font-extrabold uppercase tracking-[.16em] text-[var(--mut)]">Simili a questo</p>
+        <div id="simRow" class="flex gap-2 overflow-x-auto no-sb -mx-6 px-6">${S.simHtml&&S.simFor===i.key?S.simHtml:''}</div>
+      </div>
     </div>`;
+  if(S.simHtml&&S.simFor===i.key)$('simBox').classList.remove('hidden');
+}
+/* "Simili a questo": raccomandazioni TMDB, senza horror se il filtro è attivo, già visti/scartati esclusi */
+async function loadSimilar(i,id){
+  try{
+    const r=await tmdb(`/${i.media_type}/${i.id}/recommendations`);
+    const u=U();
+    const list=(r.results||[]).filter(x=>x.id!==i.id&&(x.poster_path||x.backdrop_path)
+      &&!(S.antiHorror&&(x.genre_ids||[]).includes(27)))
+      .map(x=>mkItem(i.media_type,x))
+      .filter(x=>!has(u.discarded,x)).slice(0,6);
+    if(!list.length||S.detailId!==id)return;
+    list.forEach(x=>{S.found[x.key]=S.found[x.key]||x});
+    S.simFor=id;
+    S.simHtml=list.map(x=>`<div data-act="open" data-id="${x.key}" class="shrink-0 cursor-pointer" style="width:92px">
+      <div class="aspect-[2/3] rounded-2xl overflow-hidden bg-[var(--s2)] border border-white/5">${art(x)}</div>
+      <p class="mt-1 text-[11px] font-bold leading-tight line-clamp-2">${esc(x.title)}</p></div>`).join('');
+    if($('simRow')){$('simRow').innerHTML=S.simHtml;$('simBox').classList.remove('hidden')}
+  }catch(_){}
 }
 async function openDetail(id){
-  S.detailId=id;$('detailBody').innerHTML='';renderDetail();open('detail');
+  S.detailId=id;S.simHtml='';S.simFor=null;$('detailBody').innerHTML='';renderDetail();open('detail');
   const i=byId(id);
   if(S.apiKey&&i){
+    loadSimilar(i,id);
     try{
       if(i.media_type==='movie'&&!i.runtime){
         const det=await tmdb(`/movie/${i.id}`);
@@ -3202,7 +3240,7 @@ document.addEventListener('click',e=>{
     case'shareTab':shareTab(v);break;
     case'copyUrl':copyUrl();break;
     case'openSearch':open('search');if(!$('qres').innerHTML)doSearch('');setTimeout(()=>$('q').focus(),150);break;
-    case'profile':S.profile=v;save();pickHero();S.podium=[];render();break;
+    case'profile':S.profile=v;save();pickHero(true);S.podium=[];render();break;
     case'tab':S.tab=v;render();window.scrollTo({top:0,behavior:'smooth'});break;
     case'mood':setMood(v);break;
     case'prov':toggleProvider(v);break;
@@ -3220,6 +3258,7 @@ document.addEventListener('click',e=>{
     case'openFilters':renderFilters();open('filters');break;
     case'fset':{const k=el.dataset.k,raw=el.dataset.v;S.f[k]=k==='type'?raw:Number(raw);S.mood='all';save();renderFilters();break}
     case'reset':S.f={...DEF_F};S.mood='all';save();renderFilters();break;
+    case'resetAndLoad':S.f={...DEF_F};S.mood='all';save();loadCatalog();break;
     case'openSettings':shareTab();$('apiKey').value='';$('apiKey').placeholder=S.key?'Chiave personale salvata su questo dispositivo — incollane una nuova per cambiarla':'Chiave API personale (facoltativa)…';open('settings');break;
     case'tgHorror':S.antiHorror=!S.antiHorror;save();loadCatalog();break;
     case'tgSeen':S.hideSeen=!S.hideSeen;save();render();break;
