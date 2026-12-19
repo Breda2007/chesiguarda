@@ -230,7 +230,13 @@
 
   <!-- GRIGLIA -->
   <section>
-    <div id="loading" class="hidden py-16 text-center text-sm font-bold text-[var(--ac)] animate-pulse">Aggiorno il catalogo…</div>
+   <div id="loading" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+  <div class="space-y-2.5 animate-pulse"><div class="aspect-[2/3] rounded-3xl bg-[var(--s1)] border border-white/5"></div><div class="h-3 w-3/4 rounded-full bg-[var(--s1)]"></div><div class="h-2.5 w-1/2 rounded-full bg-[var(--s1)]"></div></div>
+  <div class="space-y-2.5 animate-pulse"><div class="aspect-[2/3] rounded-3xl bg-[var(--s1)] border border-white/5"></div><div class="h-3 w-2/3 rounded-full bg-[var(--s1)]"></div><div class="h-2.5 w-1/2 rounded-full bg-[var(--s1)]"></div></div>
+  <div class="space-y-2.5 animate-pulse"><div class="aspect-[2/3] rounded-3xl bg-[var(--s1)] border border-white/5"></div><div class="h-3 w-4/5 rounded-full bg-[var(--s1)]"></div><div class="h-2.5 w-2/5 rounded-full bg-[var(--s1)]"></div></div>
+  <div class="space-y-2.5 animate-pulse"><div class="aspect-[2/3] rounded-3xl bg-[var(--s1)] border border-white/5"></div><div class="h-3 w-3/4 rounded-full bg-[var(--s1)]"></div><div class="h-2.5 w-1/2 rounded-full bg-[var(--s1)]"></div></div>
+  <div class="space-y-2.5 animate-pulse hidden lg:block"><div class="aspect-[2/3] rounded-3xl bg-[var(--s1)] border border-white/5"></div><div class="h-3 w-2/3 rounded-full bg-[var(--s1)]"></div><div class="h-2.5 w-1/2 rounded-full bg-[var(--s1)]"></div></div>
+</div>
     <div id="empty" class="hidden py-16 text-center rounded-3xl border border-dashed border-white/10">
       <p class="display font-bold text-lg">Niente da mostrare</p>
       <p class="text-sm text-[var(--mut)] mt-1">Prova un altro mood o allarga i filtri.</p>
